@@ -34,6 +34,65 @@ All patch releases for each dot minor release should be API compatible, and safe
 any changes to expected behavior are noted in the release notes that follow.
 
 
+=== Version 4.8.1 (16 December 2026)
+
+Version 4.8.1 is the next patch release of the fourth generation Node.js SDK, bringing a number of fixes.
+
+[source,bash]
+----
+$ npm install couchbase@4.8.1
+----
+
+*API Docs:* http://docs.couchbase.com/sdk-api/couchbase-node-client-4.8.1/
+
+
+==== Fixes
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1512[JSCBC-1512]:
+`PasswordAuthenticator.ldapCompatible()` is honored again, so LDAP users authenticate with `PLAIN`.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1513[JSCBC-1513]:
+A `get()` projection path can no longer modify JavaScript object prototypes.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1514[JSCBC-1514]:
+An invalid CAS or mutation token now raises `InvalidArgumentError`, and a CAS passed as a number or `bigint` is no longer ignored.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1517[JSCBC-1517]:
+`Bucket.waitUntilReady()` now waits for the bucket's key-value connections, and times out if the bucket does not exist.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1518[JSCBC-1518]:
+`watchIndexes()` now only checks indexes in the specified scope and collection.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1534[JSCBC-1534]:
+Replica reads with an invalid `readPreference` now raise `InvalidArgumentError` instead of hanging.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1558[JSCBC-1558]:
+Fixed Couchbase remote analytics links being sent with the hostname as the username.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1559[JSCBC-1559]:
+An empty list of allowed SASL mechanisms is now treated as unset, instead of aborting the process.
+
+
+==== Known Issues
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1011[JSCBC-1011]:
+Core IO logging is not forwarded through to Node.js.
+
+
+==== Underlying {cpp} SDK Core Changes
+
+===== Fixes
+
+* https://jira.issues.couchbase.com/browse/CXXCBC-1219[CXXCBC-1219]:
+Added backoff to key-value reconnects, and allowed more time for slow logins.
+
+* https://jira.issues.couchbase.com/browse/CXXCBC-1220[CXXCBC-1220]:
+A key-value command that has already completed is no longer sent.
+
+* https://jira.issues.couchbase.com/browse/CXXCBC-1238[CXXCBC-1238]:
+Fixed operations on a named collection occasionally being sent to the default collection.
+
+
 === Version 4.8.0 (20 November 2026)
 
 Version 4.8.0 is a minor release of the fourth generation Node.js SDK.
@@ -177,6 +236,71 @@ The embedded Mozilla CA bundle carries every certificate of the current curl.se 
 We always recommend using the latest version of the SDK -- it contains all of the latest security patches and support for new and upcoming features.
 All patch releases for each dot minor release should be API compatible, and safe to upgrade;
 any changes to expected behavior are noted in the release notes that follow.
+
+
+=== Version 4.7.3 (16 December 2026)
+
+Version 4.7.3 is the next patch release of the fourth generation Node.js SDK, bringing a number of fixes.
+
+[source,bash]
+----
+$ npm install couchbase@4.7.3
+----
+
+*API Docs:* http://docs.couchbase.com/sdk-api/couchbase-node-client-4.7.3/
+
+
+==== Fixes
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1512[JSCBC-1512]:
+`PasswordAuthenticator.ldapCompatible()` is honored again, so LDAP users authenticate with `PLAIN`.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1513[JSCBC-1513]:
+A `get()` projection path can no longer modify JavaScript object prototypes.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1514[JSCBC-1514]:
+An invalid CAS or mutation token now raises `InvalidArgumentError`, and a CAS passed as a number or `bigint` is no longer ignored.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1517[JSCBC-1517]:
+`Bucket.waitUntilReady()` now waits for the bucket's key-value connections, and times out if the bucket does not exist.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1518[JSCBC-1518]:
+`watchIndexes()` now only checks indexes in the specified scope and collection.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1534[JSCBC-1534]:
+Replica reads with an invalid `readPreference` now raise `InvalidArgumentError` instead of hanging.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1558[JSCBC-1558]:
+Fixed Couchbase remote analytics links being sent with the hostname as the username.
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1559[JSCBC-1559]:
+An empty list of allowed SASL mechanisms is now treated as unset, instead of aborting the process.
+
+
+==== Known Issues
+
+* https://jira.issues.couchbase.com/browse/JSCBC-1011[JSCBC-1011]:
+Core IO logging is not forwarded through to Node.js.
+
+
+==== Underlying {cpp} SDK Core Changes
+
+===== Fixes
+
+* https://jira.issues.couchbase.com/browse/CXXCBC-841[CXXCBC-841]:
+Fixed bucket updates failing against Couchbase Server 8.1.
+
+* https://jira.issues.couchbase.com/browse/CXXCBC-864[CXXCBC-864]:
+Fixed thread-safety races in transactions.
+
+* https://jira.issues.couchbase.com/browse/CXXCBC-1152[CXXCBC-1152]:
+A key-value command that has already completed is no longer sent.
+
+* https://jira.issues.couchbase.com/browse/CXXCBC-1219[CXXCBC-1219]:
+Added backoff to key-value reconnects, and allowed more time for slow logins.
+
+* https://jira.issues.couchbase.com/browse/CXXCBC-1238[CXXCBC-1238]:
+Fixed operations on a named collection occasionally being sent to the default collection.
 
 
 === Version 4.7.2 (30 October 2026)
