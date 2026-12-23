@@ -86,6 +86,15 @@ couchbase://nodeA.example.com,nodeB.example.com
 couchbase://127.0.0.1?network=external&operation_timeout=10.0
 ----
 
+Mutation tokens are enabled by default.
+They're needed for queries that use `consistentWith`, and for the `durabilityPersistTo` and `durabilityReplicateTo` options.
+To save a small amount of network traffic when you do not need them, set the `enable_mutation_tokens` parameter to `false`:
+
+.Connection string with mutation tokens turned off
+----
+couchbase://127.0.0.1?enable_mutation_tokens=false
+----
+
 The full list of recognized parameters is documented in the https://docs.couchbase.com/sdk-api/couchbase-node-client/interfaces/ConnectOptions.html[API reference].
 
 A connection string may optionally be prefixed by either "couchbase://" or "couchbases://".
