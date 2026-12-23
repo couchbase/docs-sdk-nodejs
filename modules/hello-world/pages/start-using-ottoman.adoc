@@ -9,7 +9,7 @@ include::project-docs:partial$attributes.adoc[]
 [abstract]
 {description}
 
-Ottoman is an open-source Object Document Mapper(ODM) library, built for Node.js and Couchbase, that aspires to give developers an even better experience when building modern applications.
+Ottoman is an open-source Object Document Mapper (ODM) library, built for Node.js and Couchbase, that aspires to give developers an even better experience when building modern applications.
 
 Ottoman ODM adds an abstraction layer over Couchbase Node.js SDK and significantly reduces the level of boilerplate needed during application development. 
 It provides features such as the ability to define document schemas and perform validations on your data in a NoSQL landscape -- 
@@ -17,29 +17,194 @@ which is inherently schema-less or schema-flexible by nature.
 
 NOTE: Whether you are building your application with JavaScript or TypeScript, Ottoman will work seamlessly with either.
 
-Ottoman fully supports the xref:{version-server}@server:learn:data/scopes-and-collections.adoc[Scopes and Collections] features introduced in Couchbase Sever 7.0. 
-We recomend familiarizing yourself with these concepts before proceeding with this guide.
+Ottoman fully supports the xref:{version-server}@server:learn:data/scopes-and-collections.adoc[Scopes and Collections] features introduced in Couchbase Server 7.0. 
+We recommend familiarizing yourself with these concepts before proceeding with this guide.
 
-For a full feature comparison between Ottoman ODM and the Couchbase Node.js SDK you can read more https://ottomanjs.com/docs/advanced/sdk-comparison[here^].
+
+== Ottoman or the Node.js SDK
+
+Use Ottoman when you want your application to work with models rather than with raw JSON documents.
+On top of the Node.js SDK, Ottoman gives you:
+
+* Schemas, which define the shape of your documents, and validate each document before Ottoman saves it.
+* Models, with methods such as `find()`, `findById()`, and `create()`.
+* References between documents, and the means to populate them.
+* Hooks, to run your own code before or after a document is validated, saved, updated, or removed.
+* A Query Builder, to write {sqlpp} queries in JavaScript or TypeScript.
+
+Use the Node.js SDK directly for:
+
+* xref:howtos:subdocument-operations.adoc[Sub-Document operations].
+* xref:howtos:analytics-using-sdk.adoc[Analytics].
+* xref:howtos:encrypting-using-sdk.adoc[Field-Level Encryption].
+
+You can use both in the same application.
+Once Ottoman is connected, `ottoman.cluster` and `ottoman.bucket` are the SDK's `Cluster` and `Bucket` objects, and `ottoman.getCollection()` returns an SDK `Collection`.
+
+For a full list of features, see Ottoman's https://ottomanjs.com/docs/advanced/sdk-comparison[comparison of Ottoman and the Node.js SDK^].
 
 
 == Node.js SDK 4.x Support
 
-https://ottomanjs.com/#introduction[Ottoman.js] version 2.3.0 and above are compatible with Couchbase Node.js SDK 4.2.0 and above.
+https://ottomanjs.com/docs/intro[Ottoman.js^] version 2.3.0 and above are compatible with Couchbase Node.js SDK 4.2.0 and above.
 Earlier versions of Ottoman ODM 2.x are only compatible with the 3.2 Node.js SDK.
+
+Ottoman installs the version of the Node.js SDK that it uses.
+Ottoman 2.5.8 uses Node.js SDK 4.7.1.
+
+
+== Installing Ottoman
+
+Create a directory for your project, and initialize it with npm:
+
+[source,console]
+----
+$ mkdir hello-ottoman
+$ cd hello-ottoman
+$ npm init -y
+----
+
+Then install Ottoman:
+
+[source,console]
+----
+$ npm install ottoman
+----
+
+This downloads the latest version of Ottoman, with the Node.js SDK, and adds Ottoman to the dependencies in your `package.json`.
+
+
+== Hello Ottoman
+
+This program connects to Couchbase, defines a model for airlines, saves some airline documents, and queries for a document.
+
+Before you start, you need Couchbase Server running on your own machine, with the Data, Query, and Index services, and the `travel-sample` xref:{version-server}@server:manage:manage-settings/install-sample-buckets.adoc[sample bucket] installed.
+
+Create a file named `index.js` in your project directory, and copy in the complete program.
+The rest of this section explains each step.
+
+.Complete Hello Ottoman code sample [*Click to open or collapse the listing*]
+[%collapsible]
+=====
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tags=**;!alt-connect]
+----
+=====
+
+
+=== Connect
+
+Import Ottoman, and create an instance of it:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=import,indent=0]
+----
+
+Then connect to your cluster, and name the bucket to use:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=connect,indent=0]
+----
+
+Change `username` and `password` to your own.
+The sample uses an administrator account.
+For your own application, create a user with the xref:{version-server}@server:learn:security/roles.adoc[roles] that it needs.
+
+You can add any of the SDK's connection options to this object, and Ottoman passes them to the SDK.
+
+
+=== Define a Model
+
+A schema defines the fields in a document, and their types:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=schema,indent=0]
+----
+
+A model connects a schema to a collection:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=model,indent=0]
+----
+
+The model's name is also the name of its collection, unless you set `collectionName` in the options.
+This model stores its documents in the `airline` collection, in the `inventory` scope.
+
+Call `start()` after you have defined your models:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=start,indent=0]
+----
+
+IMPORTANT: `start()` makes changes in your bucket.
+It creates any scopes and collections that your models use and that do not exist yet, creates an index for each model, and waits for the indexes to be ready.
+
+
+=== Save a Document
+
+Create a document from the model, and save it:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=save,indent=0]
+----
+
+Ottoman makes the document's key from the name of the model and the `id` field, so the key of this document is `airline::8091`.
+If you leave out the `id`, Ottoman generates a UUID.
+Ottoman also adds a `_type` field to the document, with the name of the model.
+
+To create and save a document in a single step, use `create()`:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=alt-save,indent=0]
+----
+
+
+=== Find a Document
+
+Use `find()` to query for documents by the values of their fields:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=find,indent=0]
+----
+
+`find()` returns documents that have the model's name in their `_type` field, such as those that you save with Ottoman.
+`SearchConsistency.LOCAL` makes the query wait until the index includes the documents that you have just saved.
+
+
+=== Run the Program
+
+Run the program from your project directory:
+
+[source,console]
+----
+$ node index.js
+----
+
+It prints `Success: airline Couchbase Airways 1 added!`, and then the airline that the query found.
 
 
 == Additional Resources
 
 To learn more about Ottoman ODM you can head over to the official https://ottomanjs.com/[Ottoman^] page.
-You can also find more in-depth information on some of the topics we touched on:
+You can also find more in-depth information on these topics:
 
+* https://ottomanjs.com/docs/quick-start[Ottoman Quick Start^]
 * https://ottomanjs.com/docs/basic/schema[Schemas^]
 * https://ottomanjs.com/docs/basic/model[Models^]
 * https://ottomanjs.com/docs/basic/document[Documents^]
 * https://ottomanjs.com/docs/basic/query-builder[Query Builder^]
+* https://ottomanjs.com/docs/advanced/transactions[Transactions^]
 
-If you are evaluating whether to use Ottoman in your next project, the FAQs https://ottomanjs.com/docs/faq[here] should also answer some questions.
+If you are evaluating whether to use Ottoman in your next project, see the https://ottomanjs.com/docs/faq[Ottoman FAQs^].
 
 Links to each release are to be found in the xref:project-docs:ottoman-release-notes.adoc[individual release notes].
 
