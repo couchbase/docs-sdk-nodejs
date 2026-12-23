@@ -95,6 +95,15 @@ async function main() {
   })
   // end::create-simple[]
 
+  // tag::config-per-transaction[]
+  await cluster.transactions().run(
+    async (ctx) => {
+      // Your transaction logic
+    },
+    { durabilityLevel: DurabilityLevel.PersistToMajority }
+  )
+  // end::config-per-transaction[]
+
   // tag::examples[]
   try {
     await cluster.transactions().run(async (ctx) => {
