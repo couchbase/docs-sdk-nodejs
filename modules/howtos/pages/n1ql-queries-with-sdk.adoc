@@ -69,6 +69,21 @@ CAS is stored as a 64-bit integer, which cannot be represented safely in javaScr
     `;
 ----
 
+== Timeout
+
+Use the `timeout` option to set how long the SDK waits for a query, in milliseconds.
+If you don't set it, the SDK uses the `queryTimeout` client setting, which is 75 seconds by default.
+
+[source,javascript]
+----
+include::devguide:example$nodejs/n1ql-queries-scoped.js[tag=querytimeout,indent=0]
+----
+
+When the time runs out, the SDK throws a `TimeoutError`.
+If the query is marked as readonly with `readOnly: true`, this is an `UnambiguousTimeoutError`, and no data was changed.
+For any other query it can be an `AmbiguousTimeoutError`, which means the statement might have changed data.
+Check the data before you run the statement again.
+
 
 //== Scan Consistency
 //
