@@ -325,8 +325,8 @@ async function queryInsert() {
   let cluster: Cluster = await getCluster()
   // tag::queryInsert[]
   await cluster.transactions().run(async (ctx) => {
-    await ctx.query("INSERT INTO `default` VALUES ('doc', {'hello':'world'})") // <1>
-    const st: string = "SELECT `default`.* FROM `default` WHERE META().id = 'doc'" // <2>
+    await ctx.query("INSERT INTO `travel-sample`.inventory.airline VALUES ('doc', {'hello':'world'})") // <1>
+    const st: string = "SELECT airline.* FROM `travel-sample`.inventory.airline WHERE META().id = 'doc'" // <2>
     const qr: TransactionQueryResult = await ctx.query(st)
   })
   // end::queryInsert[]
@@ -338,11 +338,11 @@ async function queryRyow() {
 
   // tag::queryRyow[]
   await cluster.transactions().run(async (ctx) => {
-    await ctx.insert(collection, 'doc', { hello: 'world' }) // <1>
+    await ctx.insert(collection, 'doc-greeting', { hello: 'world' }) // <1>
 
     // Performing a 'Read Your Own Write'
     const qr = await ctx.query(
-      "SELECT * FROM `travel-sample`.inventory.airline WHERE META().id = 'doc'" // <2>
+      "SELECT * FROM `travel-sample`.inventory.airline WHERE META().id = 'doc-greeting'" // <2>
     )
     if (qr.rows.length !== 1) {
       throw new Error('Result count not the expected amount.')
@@ -356,7 +356,7 @@ async function queryOptions() {
   // tag::queryOptions[]
   const txQo: TransactionQueryOptions = { profile: QueryProfileMode.Timings }
   await cluster.transactions().run(async (ctx) => {
-    await ctx.query("INSERT INTO `default` VALUES ('doc', {'hello':'world'})", txQo)
+    await ctx.query("INSERT INTO `travel-sample`.inventory.airline VALUES ('doc', {'hello':'world'})", txQo)
   })
   // end::queryOptions[]
 }
