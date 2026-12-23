@@ -33,13 +33,20 @@ Most of this documentation will focus on the former API, as the latter is in `@S
 Search queries are executed at the cluster level (not bucket or collection). 
 All examples below will console log our returned documents along with their metadata and rows, each returned document has an index, id, score and sort value.
 
+The examples search an index called `index-hotel-description`.
+
+:search-index: index-hotel-description
+:search-index-description:
+
+include::{version-common}@sdk:shared:partial$search-index-prerequisites.adoc[]
+
 .Match
 
 Using the `travel-sample` xref:{version-server}@server:manage:manage-settings/install-sample-buckets.adoc[Sample Bucket], we define a Search Service SearchQuery using the `match()` method to search for the specified term: `"five-star"`.
 
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tag=search-query-match]
+include::devguide:example$nodejs/search.js[tag=search-query-match]
 ----
 
 
@@ -49,7 +56,7 @@ A Search Service SearchQuery using the `matchPhrase()` method to find a specifie
 
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tag=search-query-matchPhrase]
+include::devguide:example$nodejs/search.js[tag=search-query-matchPhrase]
 ----
 
 
@@ -74,7 +81,7 @@ Here we define a Search Service SearchQuery that uses the `dateRange()` method t
 
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tags=search-query-dateRange;!mutation-state;!consistent-with]
+include::devguide:example$nodejs/search.js[tags=search-query-dateRange;!mutation-state;!consistent-with]
 ----
 
 
@@ -84,7 +91,7 @@ A query satisfying multiple child queries. The example below will only return tw
 
 [source,javascript,indent=0]
 ----
-include::../examples/search-conjuncts-disjuncts.js[tag=search-query-conjuncts]
+include::devguide:example$nodejs/search-conjuncts-disjuncts.js[tag=search-query-conjuncts]
 ----
 
 Note: Our match for `"five-star"` was not exact, but still produced a result because a similar term was found `"Five star"`, we could have potentially matched `"5 star"` or the word `"five"`. 
@@ -99,7 +106,7 @@ The example below will return seven documents hitting on the term `"Louvre"` and
 
 [source,javascript,indent=0]
 ----
-include::../examples/search-conjuncts-disjuncts.js[tag=search-query-disjuncts]
+include::devguide:example$nodejs/search-conjuncts-disjuncts.js[tag=search-query-disjuncts]
 ----
 
 [TIP]
@@ -125,14 +132,14 @@ Metadata holds additional information not directly related to your query, such a
 
 [source,javascript,indent=0]
 ----
-include::../examples/search-conjuncts-disjuncts.js[tag=handle-hits]
+include::devguide:example$nodejs/search-conjuncts-disjuncts.js[tag=handle-hits]
 ----
 
 .Facets
 
 [source,javascript,indent=0]
 ----
-include::../examples/search-conjuncts-disjuncts.js[tag=handle-facets]
+include::devguide:example$nodejs/search-conjuncts-disjuncts.js[tag=handle-facets]
 ----
 
 
@@ -148,7 +155,7 @@ It's important to use the `Cluster.searchQuery()` / `Cluster.search()` for globa
 
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tag=search-query-search]
+include::devguide:example$nodejs/search.js[tag=search-query-search]
 ----
 
 The `SearchQuery` is created in the same way as detailed earlier.
@@ -165,11 +172,11 @@ The way to make sure that recently written documents show up in the search works
 .Scan consistency example:
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tag=ryow-query]
+include::devguide:example$nodejs/search.js[tag=ryow-query]
 ----
 
 .ConsistentWith Consistency Example:
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tag=search-query-dateRange]
+include::devguide:example$nodejs/search.js[tag=search-query-dateRange]
 ----
