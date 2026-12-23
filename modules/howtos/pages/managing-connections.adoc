@@ -300,7 +300,7 @@ include::{version-common}@sdk:shared:partial$managing-connections.adoc[tag=cng-l
 
 include::{version-common}@sdk:shared:partial$dnssrv-pars.adoc[tag=dnssrv-rev]
 
-The Node.js SDK always tries to use the SRV records, if the connection string contains a single hostname and the feature is not disabled explicitly with connection string option `dnssrv=off`.
+The Node.js SDK always tries to use the SRV records, if the connection string contains a single hostname and the feature is not disabled explicitly with connection string option `enable_dns_srv=false`.
 
 In case of successful resolution a message like this will be written at `INFO` level of debug logs:
 
