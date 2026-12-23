@@ -142,6 +142,11 @@ If index-maintenance is running behind, the query waits for it to catch up.
 
 For {sqlpp}, the default consistency is `not_bounded`.
 ////
+
+In the Node.js SDK, set `not_bounded` or `request_plus` with the `scanConsistency` query option, which takes `QueryScanConsistency.NotBounded` or `QueryScanConsistency.RequestPlus`.
+For `at_plus`, use the `consistentWith` query option instead, and pass it a `MutationState` made from the results of your writes: `new MutationState(result.token)`.
+Set either option, not both.
+
 Consider the following snippet:
 
 [source,javascript]
