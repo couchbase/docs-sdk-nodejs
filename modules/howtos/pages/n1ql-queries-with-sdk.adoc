@@ -20,6 +20,18 @@ Also, building indexes is covered in more detail on the xref:concept-docs:n1ql-q
 
 After familiarizing yourself with the basics on how the {sqlpp} query language works and how to query it from the UI you can use it from the Node.js SDK.
 
+== Querying at Scope Level
+
+To query the collections in a scope, use the `scope.query()` method.
+The SDK sends the bucket and scope with the query, so the statement needs the collection name alone.
+
+[source,javascript]
+----
+include::devguide:example$nodejs/n1ql-queries-scoped.js[tag=queryscope,indent=0]
+----
+
+To query across scopes or buckets, use `cluster.query()` with the full path of each collection, for example `{backtick}travel-sample{backtick}.inventory.airport`.
+
 == Queries & Placeholders
 
 Placeholders allow you to specify variable constraints for an otherwise constant query.
@@ -123,7 +135,7 @@ CAS is stored as a 64-bit integer, which cannot be represented safely in javaScr
 
 == Querying the default Scope
 
-When working with earlier versions (before the Developer Preview in 6.5), or with other server versions, the `defaultcollection` is used from the SDK, by simply addressing the Bucket itself.
+To query documents in the default collection of the default scope, use `cluster.query()` with the bucket name in the `FROM` clause:
 
 [source,javascript]
 ----
