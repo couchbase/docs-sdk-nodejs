@@ -62,6 +62,7 @@ How-to guides and tutorials to help you start your development journey with Couc
 * xref:howtos:error-handling.adoc[]
 * xref:howtos:collecting-information-and-logging.adoc[]
 * xref:howtos:slow-operations-logging.adoc[]
+* xref:howtos:health-check.adoc[Health Check]
 
 ++++
 </div>

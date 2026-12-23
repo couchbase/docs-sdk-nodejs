@@ -2249,6 +2249,7 @@ http://docs.couchbase.com/sdk-api/couchbase-node-client-4.0.0/[API Reference]
 
 * http://issues.couchbase.com/browse/JSCBC-878[JSCBC-878]:
 Diagnostics functions now returned fully typed results.
+In xref:howtos:health-check.adoc#ping[ping reports], each endpoint has a numeric `state` in place of the `status` string, and the key for the Query Service is `query` in place of `n1ql`.
 * http://issues.couchbase.com/browse/JSCBC-1007[JSCBC-1007]:
 first_error_message/first_error_code are no longer available on error contexts.
 * Search scan consistency included RequestPlus in error and it has now been removed.
