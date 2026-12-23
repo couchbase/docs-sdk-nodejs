@@ -41,4 +41,21 @@ include::devguide:example$nodejs/auth.js[tag=cert-auth,indent=0]
 ----
 
 
+include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=jwt-auth]
+
+[source,javascript]
+----
+include::devguide:example$nodejs/auth.js[tag=jwt-connect,indent=0]
+----
+
+NOTE: `JwtAuthenticator` has an interface stability of xref:project-docs:compatibility.adoc#interface-stability[Uncommitted], so it may change in a later release.
+
+include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=jwt-refresh]
+
+[source,javascript]
+----
+include::devguide:example$nodejs/auth.js[tag=jwt-refresh,indent=0]
+----
+
+
 include::{version-common}@sdk:shared:partial$auth-overview.adoc[tag=ldap]

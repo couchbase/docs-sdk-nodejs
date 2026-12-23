@@ -5,6 +5,10 @@
 
 const couchbase = require('couchbase')
 
+async function getToken() {
+  return 'your-jwt'
+}
+
 async function go() {
   // tag::rbac-auth[]
   var cluster = await couchbase.connect('couchbase://localhost', {
@@ -77,6 +81,24 @@ async function go() {
     // end::cert-auth[]
   } catch (e) {
     console.log('[cert-auth] requires a valid certificate\n')
+  }
+
+  try {
+    // tag::jwt-connect[]
+    // Replace getToken() with code that gets a token from your identity provider.
+    const token = await getToken()
+
+    cluster = await couchbase.connect('couchbases://your-ip', {
+      authenticator: new couchbase.JwtAuthenticator(token),
+    })
+    // end::jwt-connect[]
+
+    // tag::jwt-refresh[]
+    const newToken = await getToken()
+    cluster.updateCredentials(new couchbase.JwtAuthenticator(newToken))
+    // end::jwt-refresh[]
+  } catch (e) {
+    console.log('[jwt-connect] requires a valid token\n')
   }
 }
 go()
