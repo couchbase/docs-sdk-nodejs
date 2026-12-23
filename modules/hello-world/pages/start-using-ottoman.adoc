@@ -29,7 +29,7 @@ On top of the Node.js SDK, Ottoman gives you:
 * Schemas, which define the shape of your documents, and validate each document before Ottoman saves it.
 * Models, with methods such as `find()`, `findById()`, and `create()`.
 * References between documents, and the means to populate them.
-* Hooks, to run your own code before or after a document is validated, saved, updated, or removed.
+* Hooks, to run your own code when a document is validated, saved, updated, or removed.
 * A Query Builder, to write {sqlpp} queries in JavaScript or TypeScript.
 
 Use the Node.js SDK directly for:
@@ -54,6 +54,8 @@ Ottoman 2.5.8 uses Node.js SDK 4.7.1.
 
 
 == Installing Ottoman
+
+Ottoman runs on any supported https://github.com/nodejs/Release[long-term support (LTS) version of Node.js^].
 
 Create a directory for your project, and initialize it with npm:
 
@@ -95,14 +97,15 @@ include::devguide:example$nodejs/start-using-ottoman.js[tags=**;!alt-connect]
 
 === Connect
 
-Import Ottoman, and create an instance of it:
+Import Ottoman at the top of the file, and create an instance of it:
 
 [source,javascript]
 ----
 include::devguide:example$nodejs/start-using-ottoman.js[tag=import,indent=0]
 ----
 
-Then connect to your cluster, and name the bucket to use:
+The next steps use `await`, so they go inside an `async` function, which the sample calls `main()`.
+Connect to your cluster, and name the bucket to use:
 
 [source,javascript]
 ----
@@ -132,7 +135,7 @@ A model connects a schema to a collection:
 include::devguide:example$nodejs/start-using-ottoman.js[tag=model,indent=0]
 ----
 
-The model's name is also the name of its collection, unless you set `collectionName` in the options.
+The model's name is also the name of its collection, unless you set `collectionName` in the model's options.
 This model stores its documents in the `airline` collection, in the `inventory` scope.
 
 Call `start()` after you have defined your models:
@@ -182,6 +185,13 @@ include::devguide:example$nodejs/start-using-ottoman.js[tag=find,indent=0]
 
 === Run the Program
 
+At the end of the file, call `main()`:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/start-using-ottoman.js[tag=run-main,indent=0]
+----
+
 Run the program from your project directory:
 
 [source,console]
@@ -190,6 +200,9 @@ $ node index.js
 ----
 
 It prints `Success: airline Couchbase Airways 1 added!`, and then the airline that the query found.
+
+Last, the program removes the second airline, `airline::8092`.
+The first, `airline::8091`, stays in your bucket.
 
 
 == Additional Resources
