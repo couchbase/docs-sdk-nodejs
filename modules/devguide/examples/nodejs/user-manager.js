@@ -13,6 +13,7 @@ async function go() {
     await example1(clusterAdm, "username", "password", bucketName)
     await example2(clusterAdm)
     await example3("username", "password", bucketName)
+    await changePassword("username", "password", "newpassword")
     await example4(clusterAdm, "username")
 }
 
@@ -87,6 +88,25 @@ async function example3(testUsername, testPassword, bucketName) {
     )
     userCluster.close()
     // end::usermanagement_3[]
+}
+
+async function changePassword(testUsername, testPassword, newPassword) {
+    // tag::change-password[]
+    let userCluster = await couchbase.connect("couchbase://localhost", {
+        username: testUsername,
+        password: testPassword,
+    })
+
+    await userCluster.users().changePassword(newPassword)
+    await userCluster.close()
+
+    // Connect again with the new password.
+    userCluster = await couchbase.connect("couchbase://localhost", {
+        username: testUsername,
+        password: newPassword,
+    })
+    // end::change-password[]
+    await userCluster.close()
 }
 
 async function example4(clusterAdm, testUsername) {
