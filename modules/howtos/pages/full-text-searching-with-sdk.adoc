@@ -121,6 +121,18 @@ For information about pagination in Search responses, see xref:server:fts:fts-se
 ====
 
 
+[#match-operator]
+=== Match Operator
+
+A match query for more than one word finds documents that contain any of the words.
+To find only documents that contain all of them, set the operator to `MatchOperator.And`.
+The words can be in any order.
+
+[source,javascript,indent=0]
+----
+include::devguide:example$nodejs/search.js[tag=search-query-match-operator]
+----
+
 == Working with Results
 
 As with all query result types in the Node.js SDK, the search query results object contains two properties. 
@@ -142,6 +154,19 @@ include::devguide:example$nodejs/search-conjuncts-disjuncts.js[tag=handle-hits]
 include::devguide:example$nodejs/search-conjuncts-disjuncts.js[tag=handle-facets]
 ----
 
+[#locations]
+=== Locations
+
+To find out where each match is, set `includeLocations: true`.
+Each row's `locations` then gives the field, the term, its position, and its start and end offsets in bytes.
+
+[source,javascript,indent=0]
+----
+include::devguide:example$nodejs/search.js[tag=search-query-locations]
+----
+
+TIP: To get locations, the index must include term vectors for the field.
+If you're not getting the results you expect, check the index definition.
 
 == Scoped vs Global Indexes
 
