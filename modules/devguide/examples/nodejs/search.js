@@ -29,6 +29,39 @@ async function go() {
   // end::search-query-match[]
   console.log('[search-query-match] result count:', result.rows.length)
 
+  // tag::search-query-match-operator[]
+  async function ftsMatchAllWords(words) {
+    return await cluster.searchQuery(
+      'index-hotel-description',
+      couchbase.SearchQuery.match(words).operator(couchbase.MatchOperator.And),
+      { limit: 5 }
+    )
+  }
+
+  result = await ftsMatchAllWords('swanky hotel')
+  console.log('RESULT:', result)
+  // end::search-query-match-operator[]
+
+  // tag::search-query-locations[]
+  async function ftsMatchLocations(term) {
+    return await cluster.searchQuery(
+      'index-hotel-description',
+      couchbase.SearchQuery.match(term),
+      { includeLocations: true }
+    )
+  }
+
+  result = await ftsMatchLocations('swanky')
+  result.rows.forEach((row) => {
+    row.locations.forEach((location) => {
+      console.log(
+        `${row.id}: ${location.term} in ${location.field}, ` +
+          `start ${location.start_offset}, end ${location.end_offset}`
+      )
+    })
+  })
+  // end::search-query-locations[]
+
   // tag::search-query-matchPhrase[]
   async function ftsMatchPhrase(phrase) {
     return await cluster.searchQuery(
