@@ -1,9 +1,9 @@
-= Couchbase Node.js SDK 4.7
+= Couchbase {name-sdk} {sdk_dot_minor}
 :page-layout: landing-page-top-level-sdk
 :page-role: tiles
 :!sectids:
 
-= Couchbase Node.js SDK 4.7
+= Couchbase {name-sdk} {sdk_dot_minor}
 
 [source,javascript]
 ----
