@@ -62,6 +62,9 @@ Most queries return more than one result, and you want to iterate over the resul
 include::devguide:example$nodejs/n1ql-queries-scoped.js[tag=queryresults,indent=0]
 ----
 
+If a query fails, the SDK throws an error, such as `ParsingFailureError` or `PlanningFailureError`.
+For what each error means, see xref:ref:error-codes.adoc[].
+
 
 == CAS and {sqlpp}
 

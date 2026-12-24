@@ -107,3 +107,5 @@ More fundamentally, you also need to weigh up xref:concept-docs:durability-repli
 
 Logging methods are dependent upon the platform and SDK used.
 We offer xref:collecting-information-and-logging.adoc[recommendations and practical examples].
+
+For a list of errors and their causes, see xref:ref:error-codes.adoc[].
