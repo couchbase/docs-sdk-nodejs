@@ -50,6 +50,18 @@ Connection String options are covered https://docs.couchbase.com/sdk-api/couchba
 
 include::{version-common}@sdk:shared:partial$managing-connections.adoc[tag=bootstrap-completion]
 
+To check that specific services are ready before you use them, call `waitUntilReady` with the service types in https://docs.couchbase.com/sdk-api/couchbase-node-client/interfaces/WaitUntilReadyOptions.html[`WaitUntilReadyOptions`].
+By default, it waits for all available services.
+List services that your cluster runs, because the call waits for each one until the timeout.
+
+[source,javascript]
+----
+const bucket = cluster.bucket('travel-sample')
+await bucket.waitUntilReady(10000, {
+  serviceTypes: [couchbase.ServiceType.KeyValue, couchbase.ServiceType.Query],
+})
+----
+
 
 In a production environment, your connection string should include the addresses of multiple server nodes in case some are currently unavailable.
 Multiple addresses may be specified in a connection string by delimiting them with commas:
