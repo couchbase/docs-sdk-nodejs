@@ -226,6 +226,13 @@ async function go() {
   ])
   // end::mutate-arrayinsert[]
 
+  console.log('mutate-replace-element')
+  // tag::mutate-replace-element[]
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.replace('public_likes[0]', 'Mike Rutherford'),
+  ])
+  // end::mutate-replace-element[]
+
   console.log('mutate-increment')
   // tag::mutate-increment[]
   var result = await collection.mutateIn('hotel_1368', [
