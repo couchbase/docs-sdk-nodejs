@@ -53,6 +53,22 @@ This table summarizes that information, and this more concise form will be used 
 |CF_JSON | NF_JSON
 |===
 
+[#choosing-which-fields-to-store]
+=== Choosing Which Fields to Store
+
+To store some properties of an object and leave out the rest, add a https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify#tojson_behavior[`toJSON()` method] to the class.
+The SDK stores the value that `toJSON()` returns.
+
+This class stores `username` and `email`, and leaves out `sessionId`:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/stored-fields.js[tag=stored-fields,indent=0]
+----
+
+When you replace a document, the new JSON becomes the whole document, so any field that you leave out is removed.
+To read or change some fields of a stored document, use xref:howtos:subdocument-operations.adoc[Sub-Document operations].
+
 == Non-JSON Transcoders
 It is most common to store JSON with Couchbase.
 However, it is possible to store non-JSON documents, such as raw binary data.
