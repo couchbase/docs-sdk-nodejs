@@ -21,21 +21,7 @@ Do not turn off the `adhoc` flag for _every_ query to Server 6.0 and earlier, si
 
 [source,javascript]
 ----
-async function queryNamed() {
-  const query = `
-    SELECT airportname, city
-    FROM \`travel-sample\`.inventory.airport
-    WHERE city='London';`
-
-  try {
-    let result = await cluster.query(query, { adhoc: false })
-    results.rows.forEach((row) => {
-      console.log('Query row: ', row)
-    return result
-  } catch (error) {
-    console.error('Query failed: ', error)
-  }
-}
+include::devguide:example$nodejs/n1ql-queries-scoped.js[tag=queryprepared,indent=0]
 ----
 
 // NB: xref:6.5@server as document does not exist in 7.0 branch.
