@@ -84,9 +84,28 @@ async function queryNamed() {
 }
 // end::querynamed[]
 
+// tag::querytimeout[]
+async function queryTimeout() {
+  const query = `
+    SELECT airportname, city FROM airport
+    WHERE city='San Jose'
+  `
+  const options = { timeout: 10000 }
+
+  try {
+    let result = await scope.query(query, options)
+    console.log("Result:", result)
+    return result
+  } catch (error) {
+    console.error('Query failed: ', error)
+  }
+}
+// end::querytimeout[]
+
 start()
   .then(queryScope)
   .then(queryPlaceholders)
   .then(queryNamed)
   .then(queryResults)
+  .then(queryTimeout)
   .then(process.exit);
