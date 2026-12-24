@@ -440,23 +440,15 @@ Default: `1000`
 +
 Report a view operation that takes longer than this.
 
-[[orphanReporterConfig.enableOrphanReporting]]
-Name: *Orphan Reporting*::
-Cluster Option: `orphanReporterConfig.enableOrphanReporting`
-+
-Default: `true`
-+
-Whether to log a report of the key-value responses that arrive after their operation has timed out.
-The {cpp} core writes this report to its own log, which you turn on with the `CBPPLOGLEVEL` environment variable.
-See xref:howtos:observability-orphan-logger.adoc[].
-
 [[orphanReporterConfig.emitInterval]]
 Name: *Orphan Emit Interval*::
 Cluster Option: `orphanReporterConfig.emitInterval`
 +
 Default: `10000`
 +
-How often the SDK logs the orphan report.
+How often the SDK logs the orphan report, which lists the key-value responses that arrive after their operation has timed out.
+The {cpp} core writes this report to its own log, which you turn on with the `CBPPLOGLEVEL` environment variable.
+See xref:howtos:observability-orphan-logger.adoc[].
 
 [[orphanReporterConfig.sampleSize]]
 Name: *Orphan Sample Size*::
