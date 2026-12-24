@@ -100,7 +100,8 @@ async function changePassword(testUsername, testPassword, newPassword) {
     await userCluster.users().changePassword(newPassword)
     await userCluster.close()
 
-    // Connect again with the new password.
+    // Give the new password a moment to apply, then connect again.
+    await new Promise((resolve) => setTimeout(resolve, 1000))
     userCluster = await couchbase.connect("couchbase://localhost", {
         username: testUsername,
         password: newPassword,
