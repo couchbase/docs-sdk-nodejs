@@ -36,9 +36,11 @@ The Capella client certificate is included with the SDK.
 [source,javascript]
 ----
 cluster = await couchbase.connect('couchbases://nodeA.example.com', {
-  trustStorePath: '/path/to/ca/certificates.pem',
   username: 'Administrator',
   password: 'password',
+  security: {
+    trustStorePath: '/path/to/ca/certificates.pem',
+  },
 })
 ----
 
