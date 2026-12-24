@@ -24,9 +24,10 @@ async function go() {
     })
     // end::create-bucket[]
 
-    // Allow some time after creating the bucket as example code
-    // runs fairly quickly. Sleeps for 5s.
-    await sleep(5000)
+    // tag::wait-for-bucket[]
+    const bucket = cluster.bucket('hello')
+    await bucket.waitUntilReady(10000) // milliseconds
+    // end::wait-for-bucket[]
   } catch (e) {
     if (e instanceof couchbase.BucketExistsError) {
       console.log('Bucket already exists, carrying on...')
@@ -49,10 +50,6 @@ async function go() {
   // tag::remove-bucket[]
   await bucketMgr.dropBucket('hello')
   // end::remove-bucket[]
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 go()

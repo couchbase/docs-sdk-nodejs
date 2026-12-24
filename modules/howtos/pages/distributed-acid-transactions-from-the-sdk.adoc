@@ -283,6 +283,17 @@ For example, if you want to change the level of durability which must be attaine
 include::devguide:example$nodejs/transactions-example.ts[tag=config,indent=0]
 ----
 
+You can also configure a single transaction, by passing `TransactionOptions` to `run`.
+These options override the global configuration for that transaction:
+
+[source,typescript]
+----
+include::devguide:example$nodejs/transactions-example.ts[tag=config-per-transaction,indent=0]
+----
+
+You can also set the timeout for a single transaction.
+Include `durabilityLevel` whenever you pass these options.
+
 include::{version-common}@sdk:shared:partial$acid-transactions.adoc[tag=config]
 
 == Additional Resources

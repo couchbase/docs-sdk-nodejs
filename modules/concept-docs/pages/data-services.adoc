@@ -1,3 +1,7 @@
 include::project-docs:partial$attributes.adoc[]
 
 include::{version-common}@sdk:pages:partial$data-services.adoc[]
+
+=== Vector Search
+
+include::{version-common}@sdk:shared:partial$vector-search.adoc[]

@@ -1,54 +1,210 @@
-= Diagnosing and preventing Network Problems with Health Check
-:description: In today's distributed and virtual environments, users will often not have full administrative control over their whole network.
-:navtitle: Health Check
+= Health Check
+:description: pass:q[Health Check provides `ping()` and `diagnostics()` tests for the health of the network and the cluster.]
 :page-topic-type: howto
+:page-aliases: concept-docs:health-check.adoc,ROOT:health-check.adoc
+
 
 [abstract]
 {description}
-Health Check introduces various diagnostics tools to request information regarding the state of the underlying connections from the SDK, giving instant health check information.
+
+Working in distributed environments is _hard_.
+Latencies come and go, so do connections in their entirety.
+Is it a network glitch, or is the remote cluster down?
+Sometimes just knowing the likely cause is enough to get a good start on a workaround, or at least avoid hours wasted on an inappropriate solution.
+
+Health Check enables useful diagnostics on the state of Couchbase Clusters across networks.
+The `ping()` method, on the `Cluster` and `Bucket` objects, and the `diagnostics()` method, on the `Cluster` object, return information about the current state of nodes and their connections.
+
+== Uses
+
+`Ping` returns a report that you can write as JSON, suitable for feeding into reactive log and aggregation components, including monitoring systems like _Splunk_, _ElasticSearch_, and _Nagios_.
+It can also help keep connections alive if you are operating across an environment which aggressively closes down unused connections.
+
+`Diagnostics` returns a report of the same form, suitable for proactive, pull-based monitoring systems, such as:
+
+* https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/[Kubernetes Liveness and Readiness Probes via HTTP or CLI commands].
+* https://docs.docker.com/engine/reference/builder/#healthcheck[Docker Health Check with CLI commands].
+* http://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-healthchecks.html[AWS ELB through HTTP].
+
+This API does not provide binary yes/no answers about the health of the cluster; rather it summarizes as much information as possible, for the application developer to assemble a complete, contextual view and come to a conclusion.
+
+Note: `Ping` may reopen a connection, so is not without side-effects.
+`Diagnostics` shows what the SDK _perceives_ as the current state of the network and services -- it is without side-effects, but may not be up to date.
 
 
-Diagnosing problems in distributed environments is far from easy, so Couchbase provides a _Health Check API_ with `Diagnostics()` for a look at what the client believes is the current state of the SDKs connection to the cluster. 
-More extensive discussion of the uses of Health Check can be found in the xref:concept-docs:health-check.adoc[Health Check Concept Guide].
+[#ping]
+== Ping
 
-
-
-== Diagnostics
-
-
-`Diagnostics` returns a list of the nodes that the SDK currently has (or had) a connection to, and the current status of the connection.
-This call _does not_ actively poll the nodes, reporting instead the state the last time it tried to access each node.
+At its simplest, `ping` provides information about the current state of the connections in the Couchbase Cluster, by actively polling.
+This sample report, for an application with the `default` bucket open, is shortened to the Data and Query Services:
 
 [source,javascript]
 ----
-var report = await bucket.diagnostics()
+const result = await cluster.ping();
+console.log(JSON.stringify(result, null, 2));
 /*
 {
-    "id":"0x10290d100","kv":[
-        {
-            "id":"0000000072b21d66",
-            "last_activity_us":2363294,
-            "local":"10.112.195.1:51473",
-            "remote":"10.112.195.101:11210",
-            "status":"connected"
-        },
-        {
-            "id":"000000000ba84e5e",
-            "last_activity_us":7369021,
-            "local":"10.112.195.1:51486",
-            "remote":"10.112.195.102:11210",
-            "status":"connected"
-        },
-        {
-            "id":"0000000077689398",
-            "last_activity_us":4855640,
-            "local":"10.112.195.1:51409",
-            "remote":"10.112.195.103:11210",
-            "status":"connected"
-        }
+  "version": 2,
+  "id": "0c3f1a-5b7e-4d42-9a18-6e2d90b4c7f153",
+  "sdk": "cxx/1.5.1/8880330;Linux/x86_64",
+  "services": {
+    "kv": [
+      {
+        "latency_us": 5000000,
+        "remote": "192.168.107.128:11210",
+        "local": "192.168.107.1:57594",
+        "id": "9fb695-28a8-6a40-8930-1d946d62b113b5",
+        "state": 0,
+        "namespace": "default"
+      }
     ],
-    "sdk":"libcouchbase/2.9.5-njs couchnode/2.6.9 (node/10.16.0; v8/6.8.275.32-node.52; ssl/1.1.1b)",
-    "version":1
+    "query": [
+      {
+        "latency_us": 7000000,
+        "remote": "192.168.107.128:8093",
+        "local": "192.168.107.1:57595",
+        "id": "9d2875-338d-0c4d-3dfb-58a074fc25599f",
+        "state": 0
+      }
+    ]
+  }
 }
 */
 ----
+
+The report lists each endpoint (socket) pinged, grouped by service.
+To read the latency of an endpoint, use the `latency` property of the endpoint object, which is in milliseconds.
+In this sample, `result.services.query[0].latency` is `7`.
+For the meaning of `state`, see <<endpoint-states>>.
+
+By default the SDK will ping all services available on the target cluster.
+You can customize the type of services to ping through the `PingOptions`:
+
+[source,javascript]
+----
+const result = await cluster.ping({
+    serviceTypes: [
+        couchbase.ServiceType.Query,
+    ]
+});
+----
+
+In this example, only the Query Service is included in the ping report.
+
+Note that `ping` is available both on the `Cluster` and the `Bucket` level.
+The difference is that at the cluster level, the key-value service might not be included based on the Couchbase Server version in use.
+If you want to make sure the key-value service is included, perform it at the bucket level.
+
+
+[#diagnostics]
+== Diagnostics
+
+`Diagnostics` returns a list of the nodes that the SDK currently has (or had) a connection to, and the current status of the connection.
+However this call _does not_ actively poll the nodes, reporting instead the state the last time it tried to access each node.
+If you want the _current_ status, then use <<ping>>.
+
+[source,javascript]
+----
+const result = await cluster.diagnostics();
+----
+
+Typically, you'd pass the result through `JSON.stringify(result)` and get something like:
+
+[source,json]
+----
+{
+  "version": 2,
+  "id": "19a90f-256e-7d48-d2d3-8e1aaaf1e47456",
+  "sdk": "cxx/1.2.0/b2a579c;Darwin/arm64",
+  "services": {
+    "kv": [
+      {
+        "last_activity_us": 5000000,
+        "remote": "192.168.107.128:11210",
+        "local": "192.168.107.1:57594",
+        "id": "9fb695-28a8-6a40-8930-1d946d62b113b5",
+        "state": 2
+      }
+    ],
+    "query": [
+      {
+        "last_activity_us": 4000000,
+        "remote": "192.168.107.128:8093",
+        "local": "192.168.107.1:57595",
+        "id": "9d2875-338d-0c4d-3dfb-58a074fc25599f",
+        "state": 2
+      },
+      {
+        "last_activity_us": 3000000,
+        "remote": "192.168.107.129:8093",
+        "local": "192.168.107.1:57598",
+        "id": "3daded-fc26-4345-676b-850ccd205af9ae",
+        "state": 2
+      },
+      {
+        "last_activity_us": 1000000,
+        "remote": "192.168.107.130:8093",
+        "local": "192.168.107.1:57601",
+        "id": "e2aedf-2a71-734a-1380-a74eb44a79801c",
+        "state": 2
+      }
+    ],
+    "mgmt": [
+      {
+        "last_activity_us": 3000000,
+        "remote": "192.168.107.128:8091",
+        "local": "192.168.107.1:57597",
+        "id": "894c93-8e44-3a4f-76a3-72d02be22826fd",
+        "state": 2
+      },
+      {
+        "last_activity_us": 2000000,
+        "remote": "192.168.107.129:8091",
+        "local": "192.168.107.1:57600",
+        "id": "7b0943-0a09-084f-0ec7-27849c68d9c5d7",
+        "state": 2
+      },
+      {
+        "last_activity_us": 0,
+        "remote": "192.168.107.130:8091",
+        "local": "192.168.107.1:57603",
+        "id": "65d68e-bf66-6d4c-b28a-220007fed194ff",
+        "state": 2
+      }
+    ]
+  }
+}
+----
+
+To read the time since the last activity on an endpoint, use the `lastActivity` property of the endpoint object, which is in milliseconds.
+
+For more information see https://docs.couchbase.com/sdk-api/couchbase-node-client/classes/Cluster.html#diagnostics[the API reference].
+
+
+[#endpoint-states]
+== Endpoint States
+
+The `state` of each endpoint is a number, from the `PingState` enumeration in a ping report, and from the `EndpointState` enumeration in a diagnostics report:
+
+[cols="1,2,2"]
+|===
+| Value | Ping (`PingState`) | Diagnostics (`EndpointState`)
+
+| 0
+| `Ok`
+| `Disconnected`
+
+| 1
+| `Timeout`
+| `Connecting`
+
+| 2
+| `Error`
+| `Connected`
+
+| 3
+| 
+| `Disconnecting`
+|===
+
+In your code, compare `state` with the enumeration members, such as `couchbase.PingState.Ok` or `couchbase.EndpointState.Connected`, instead of the numbers.

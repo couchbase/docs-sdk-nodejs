@@ -13,35 +13,62 @@ async function go() {
 
   var collection = bucket.scope('tenant_agent_00').collection('users')
 
-  await collection.upsert('customer123', {
-    email: 'hello@test.com',
-    addresses: {
-      delivery: {
-        country: 'United Kingdom',
-      },
-      billing: {
-        country: 'United States',
-      },
+  await collection.upsert('hotel_1368', {
+    title: 'Ayr (Scotland)',
+    name: 'Enterkine House Hotel',
+    address: 'by Annbank. Ayrshire',
+    directions: '5 miles off A77, follow B742 to Mossblown then Annbank',
+    phone: '+44 1292 520580',
+    tollfree: null,
+    email: null,
+    fax: null,
+    url: 'http://www.enterkine.com',
+    checkin: '2.00pm',
+    checkout: '11am',
+    price: 'from £100',
+    geo: {
+      lat: 55.48034590743372,
+      lon: -4.51612114906311,
+      accuracy: 'ROOFTOP',
     },
-    purchases: {
-      pending: [],
-      abandoned: [],
-    },
-    tags: [],
+    type: 'hotel',
+    id: 1368,
+    country: 'United Kingdom',
+    city: 'South Ayrshire',
+    state: null,
+    reviews: [],
+    public_likes: [
+      'Georgette Rutherford V',
+      'Ms. Devante Bruen',
+      'Anderson Schmidt',
+      'Mr. Kareem Harvey',
+      'Tessie Shields',
+      'Floyd Bradtke III',
+      'Maurice McDermott',
+      'Michel Franecki',
+      'Laila Ernser',
+    ],
+    vacancy: true,
+    description: 'four star country house hotel situated in 350 acres of woodland estate yet only 10 mins from Prestwick ,Ayr and Troon. Award winning food by Paul Moffat and team',
+    alias: null,
+    pets_ok: false,
+    free_breakfast: true,
+    free_internet: false,
+    free_parking: false,
   })
 
   console.log('lookup-get')
   // tag::lookup-get[]
-  var result = await collection.lookupIn('customer123', [
-    couchbase.LookupInSpec.get('addresses.delivery.country'),
+  var result = await collection.lookupIn('hotel_1368', [
+    couchbase.LookupInSpec.get('country'),
   ])
   var country = result.content[0].value //'United Kingdom'
   // end::lookup-get[]
 
   console.log('lookup-exists')
   // tag::lookup-exists[]
-  var result = await collection.lookupIn('customer123', [
-    couchbase.LookupInSpec.exists('purchases.pending[-1]'),
+  var result = await collection.lookupIn('hotel_1368', [
+    couchbase.LookupInSpec.exists('geo.does_not_exist'),
   ])
   console.log('Path exists? ', result.content[0].value)
 
@@ -50,9 +77,9 @@ async function go() {
 
   console.log('lookup-multi')
   // tag::lookup-multi[]
-  var result = await collection.lookupIn('customer123', [
-    couchbase.LookupInSpec.get('addresses.delivery.country'),
-    couchbase.LookupInSpec.exists('purchases.pending[-1]'),
+  var result = await collection.lookupIn('hotel_1368', [
+    couchbase.LookupInSpec.get('country'),
+    couchbase.LookupInSpec.exists('geo.does_not_exist'),
   ])
 
   console.log(result.content[0].value) // United Kingdom
@@ -61,21 +88,21 @@ async function go() {
 
   console.log('mutate-upsert')
   // tag::mutate-upsert[]
-  await collection.mutateIn('customer123', [
+  await collection.mutateIn('hotel_1368', [
     couchbase.MutateInSpec.upsert('fax', '311-555-0151'),
   ])
   // end::mutate-upsert[]
 
   console.log('mutate-insert')
   // tag::mutate-insert[]
-  await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.insert('purchases.complete', [42, true, 'None']),
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.insert('alt_email', 'hotel1368-alt@example.com'),
   ])
   // Success
 
   try {
-    await collection.mutateIn('customer123', [
-      couchbase.MutateInSpec.insert('purchases.complete', [42, true, 'None']),
+    await collection.mutateIn('hotel_1368', [
+      couchbase.MutateInSpec.insert('alt_email', 'hotel1368-alt@example.com'),
     ])
   } catch (e) {
     if (e instanceof couchbase.PathExistsError) {
@@ -88,28 +115,28 @@ async function go() {
 
   console.log('mutate-multi')
   // tag::mutate-multi[]
-  await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.remove('addresses.billing'),
-    couchbase.MutateInSpec.replace('email', 'dougr96@hotmail.com'),
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.remove('fax'),
+    couchbase.MutateInSpec.replace('email', 'hotel1368@example.com'),
   ])
   // end::mutate-multi[]
 
   console.log('mutate-arrayappend')
   // tag::mutate-arrayappend[]
-  await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.arrayAppend('purchases.complete', 777),
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.arrayAppend('public_likes', 'Mike Rutherford'),
   ])
 
-  // purchases.complete is now [339, 976, 442, 666, 777]
+  // public_likes is now ['Georgette Rutherford V', ..., 'Laila Ernser', 'Mike Rutherford']
   // end::mutate-arrayappend[]
 
   console.log('mutate-arrayprepend')
   // tag::mutate-arrayprepend[]
-  await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.arrayPrepend('purchases.abandoned', 18),
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.arrayPrepend('public_likes', 'John Smith'),
   ])
 
-  // purchases.abandoned is now [18, 157, 49, 999]
+  // public_likes is now ['John Smith', 'Georgette Rutherford V', ...]
   // end::mutate-arrayprepend[]
 
   console.log('mutate-tl-arrayappend')
@@ -156,7 +183,7 @@ async function go() {
     // This fails due to https://issues.couchbase.com/browse/JSCBC-1045
     // TODO: Remove try/catch block when the above issue is fixed.
     // tag::mutate-createpaths[]
-    await collection.mutateIn('customer123', [
+    await collection.mutateIn('hotel_1368', [
       couchbase.MutateInSpec.arrayAppend('some.path', 'Hello World', {
         createPath: true,
       }),
@@ -172,15 +199,15 @@ async function go() {
 
   console.log('mutate-arrayaddunique')
   // tag::mutate-arrayaddunique[]
-  await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.arrayAddUnique('purchases.complete', 95),
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.arrayAddUnique('public_likes', 'Terry Smith'),
   ])
 
   // => Success
 
   try {
-    await collection.mutateIn('customer123', [
-      couchbase.MutateInSpec.arrayAddUnique('purchases.complete', 95),
+    await collection.mutateIn('hotel_1368', [
+      couchbase.MutateInSpec.arrayAddUnique('public_likes', 'Terry Smith'),
     ])
   } catch (e) {
     if (e instanceof couchbase.PathExistsError) {
@@ -193,14 +220,22 @@ async function go() {
 
   console.log('mutate-arrayinsert')
   // tag::mutate-arrayinsert[]
-  await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.arrayInsert('tags[0]', 'cruel'),
+  await collection.upsert('array', ['Hello', 'world'])
+  await collection.mutateIn('array', [
+    couchbase.MutateInSpec.arrayInsert('[1]', 'cruel'),
   ])
   // end::mutate-arrayinsert[]
 
+  console.log('mutate-replace-element')
+  // tag::mutate-replace-element[]
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.replace('public_likes[0]', 'Mike Rutherford'),
+  ])
+  // end::mutate-replace-element[]
+
   console.log('mutate-increment')
   // tag::mutate-increment[]
-  var result = await collection.mutateIn('customer123', [
+  var result = await collection.mutateIn('hotel_1368', [
     couchbase.MutateInSpec.increment('logins', 1),
   ])
 
@@ -224,7 +259,7 @@ async function go() {
     // This fails due to https://issues.couchbase.com/browse/JSCBC-1045
     // TODO: Remove try/catch block when the above issue is fixed.
     // tag::mutate-upsert-parents[]
-    await collection.mutateIn('customer123', [
+    await collection.mutateIn('hotel_1368', [
       couchbase.MutateInSpec.upsert(
         'level_0.level_1.foo.bar.phone',
         {
@@ -269,32 +304,29 @@ async function go() {
   // end::mutate-store-semantics[]
 
   console.log('mutate-cas')
-  const SOME_ID = '100'
   // tag::mutate-cas[]
-  await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.arrayAppend('purchases.complete', {
-      some_id: SOME_ID,
-    }),
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.arrayAppend('public_likes', 'Ann Smith'),
   ])
   // end::mutate-cas[]
 
   console.log('mutate-cas-noconflict')
-  const SOME_OTHER_ID = '200'
   // tag::mutate-cas-noconflict[]
-  await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.arrayAppend('purchases.abandoned', {
-      some_other_id: SOME_OTHER_ID,
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.arrayAppend('reviews', {
+      author: 'Nedra Cronin',
+      content: 'Very nice hotel',
     }),
   ])
   // end::mutate-cas-noconflict[]
 
   console.log('cas')
-  var res = await collection.get('customer123')
+  var res = await collection.get('hotel_1368')
   var SOME_CAS = res.cas
   // tag::cas[]
   await collection.mutateIn(
-    'customer123',
-    [couchbase.MutateInSpec.insert('addresses.delivery.line1', '17 Olcott St')],
+    'hotel_1368',
+    [couchbase.MutateInSpec.insert('alt_address', '17 Olcott St')],
     {
       cas: SOME_CAS,
     }
@@ -305,8 +337,8 @@ async function go() {
   console.log("mutate-persistto")
   // tag::mutate-persistto[]
   await collection.mutateIn(
-    "customer123",
-    [couchbase.MutateInSpec.insert("name", "mike")],
+    "hotel_1368",
+    [couchbase.MutateInSpec.insert("alt_name", "Enterkine House")],
     {
       durabilityPersistTo: 1,
       durabilityReplicateTo: 1,
@@ -328,8 +360,8 @@ async function go() {
 
   // tag::lookup-in-any-replica[]
   try {
-    result = await collection.lookupInAnyReplica('customer123', [
-      couchbase.LookupInSpec.get('addresses.delivery.country'),
+    result = await collection.lookupInAnyReplica('hotel_1368', [
+      couchbase.LookupInSpec.get('country'),
     ])
     const country = result.content[0].value //'United Kingdom'
     console.log(`Country=${country}`)
@@ -346,8 +378,8 @@ async function go() {
   // end::lookup-in-any-replica[]
 
   // tag::lookup-in-all-replicas[]
-  result = await collection.lookupInAllReplicas('customer123', [
-    couchbase.LookupInSpec.get('addresses.delivery.country'),
+  result = await collection.lookupInAllReplicas('hotel_1368', [
+    couchbase.LookupInSpec.get('country'),
   ])
   result.forEach((res) => {
     try {
@@ -362,6 +394,24 @@ async function go() {
     }
   })
   // end::lookup-in-all-replicas[]
+
+  console.log('xattr-write')
+  // tag::xattr-write[]
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.upsert('audit.reviewed_by', 'jsmith', {
+      xattr: true,
+      createPath: true,
+    }),
+  ])
+  // end::xattr-write[]
+
+  console.log('xattr-read')
+  // tag::xattr-read[]
+  var result = await collection.lookupIn('hotel_1368', [
+    couchbase.LookupInSpec.get('audit.reviewed_by', { xattr: true }),
+  ])
+  var reviewer = result.content[0].value // 'jsmith'
+  // end::xattr-read[]
 
 
   cluster.close()

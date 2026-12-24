@@ -9,7 +9,7 @@ include::project-docs:partial$attributes.adoc[]
 
 The Collections feature in Couchbase Server is fully implemented in the 3.2 API version of the Couchbase SDK.
 
-Information on _Collections_ can be found in the xref:{version-server}@server:learn:data:scopes-and-collections.adoc[server docs].
+Information on _Collections_ can be found in the xref:{version-server}@server:learn:data/scopes-and-collections.adoc[server docs].
 
 == Using Collections & Scope
 
@@ -26,5 +26,14 @@ And for  a non-default scope:
 bucket.scope("marlowe_agency").collection("flights") too
 ----
 
-* Please see the xref:{version-server}@server:collections/collections-overview.adoc[Collections Overview documents] in the Server docs.
+* Please see the xref:{version-server}@server:learn:data/scopes-and-collections.adoc[Collections Overview documents] in the Server docs.
 *  To see Collections in action, take a look at our xref:howtos:working-with-collections.adoc[Collections-enabled Travel Sample page].
+
+== API Reference
+
+* To open a collection, use https://docs.couchbase.com/sdk-api/couchbase-node-client/classes/Bucket.html#collection[`Bucket.collection()`] or https://docs.couchbase.com/sdk-api/couchbase-node-client/classes/Scope.html#collection[`Scope.collection()`].
+Both return a https://docs.couchbase.com/sdk-api/couchbase-node-client/classes/Collection.html[`Collection`], which has the key-value operations.
+* To create, list, and drop scopes and collections, use the https://docs.couchbase.com/sdk-api/couchbase-node-client/classes/CollectionManager.html[`CollectionManager`] that https://docs.couchbase.com/sdk-api/couchbase-node-client/classes/Bucket.html#collections[`Bucket.collections()`] returns.
+For example, https://docs.couchbase.com/sdk-api/couchbase-node-client/classes/CollectionManager.html#getallscopes[`getAllScopes()`] returns every scope in the bucket, with its collections.
+
+For sample code, see xref:howtos:provisioning-cluster-resources.adoc#collection-management[Collection Management].

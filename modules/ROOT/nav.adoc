@@ -30,14 +30,14 @@
 .Managing Couchbase
 * xref:howtos:managing-connections.adoc[]
 ** xref:howtos:sdk-authentication.adoc[]
-** xref:howtos:troubleshooting-cloud-connections.adoc[Troubleshooting Cloud Connections]
+** xref:howtos:troubleshooting-cloud-connections.adoc[Troubleshooting Connections]
 * xref:howtos:provisioning-cluster-resources.adoc[]
 ** xref:howtos:sdk-user-management-example.adoc[]
 
 .Errors & Diagnostics
 * xref:howtos:error-handling.adoc[]
 * xref:howtos:collecting-information-and-logging.adoc[]
-// * xref:howtos:health-check.adoc[Health Check]
+* xref:howtos:health-check.adoc[Using Health Check]
 * xref:concept-docs:response-time-observability.adoc[Observability]
 ** xref:howtos:slow-operations-logging.adoc[]
 ** xref:howtos:observability-metrics.adoc[]
@@ -55,7 +55,6 @@
 ** xref:concept-docs:subdocument-operations.adoc[Sub-Documents]
 ** xref:concept-docs:xattr.adoc[XATTR & Virtual XATTR]
 * xref:concept-docs:errors.adoc[Errors & Diagnostics]
-** xref:concept-docs:health-check.adoc[]
 // ** xref:concept-docs:response-time-observability.adoc[]
 * xref:concept-docs:durability-replication-failure-considerations.adoc[]
 * xref:concept-docs:encryption.adoc[Field Level Encryption]
@@ -63,7 +62,7 @@
 ** xref:concept-docs:analytics-for-sdk-users.adoc[]
 ** xref:concept-docs:understanding-views.adoc[Map Reduce Views]
 ** xref:concept-docs:n1ql-query.adoc[]
-** xref:concept-docs:full-text-search-overview.adoc[Search]
+** xref:concept-docs:full-text-search-overview.adoc[Full-Text Search]
 * xref:concept-docs:sdk-user-management-overview.adoc[User Management]
 ** xref:concept-docs:certificate-based-authentication.adoc[Cert Auth]
 ** xref:concept-docs:rbac.adoc[RBAC]
