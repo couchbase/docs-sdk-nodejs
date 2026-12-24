@@ -115,7 +115,7 @@ In this first example we are performing a single vector query:
 
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tag=vector-search-single]
+include::devguide:example$nodejs/search.js[tag=vector-search-single]
 ----
 
 Let's break this down.
@@ -184,7 +184,7 @@ You can run multiple vector queries together:
 
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tag=vector-search-multi]
+include::devguide:example$nodejs/search.js[tag=vector-search-multi]
 ----
 
 Note that `num_candidates` sets how many similar vectors are returned. 
@@ -199,7 +199,7 @@ You can combine a traditional Search query with vector queries:
 
 [source,javascript,indent=0]
 ----
-include::../examples/search.js[tag=vector-search-combo]
+include::devguide:example$nodejs/search.js[tag=vector-search-combo]
 ----
 
 How the results are combined (ANDed or ORed) can be controlled with `vectorQueryCombination` in `VectorSearchOptions`.

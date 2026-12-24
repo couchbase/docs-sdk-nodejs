@@ -17,14 +17,14 @@ include::{version-common}@sdk:shared:partial$views.adoc[tag=example-beer]
 
 [source,javascript,indent=0]
 ----
-include::../examples/views.js[tag=range-query]
+include::devguide:example$nodejs/views.js[tag=range-query]
 ----
 
 include::{version-common}@sdk:shared:partial$views.adoc[tag=example-travel]
 
 [source,javascript,indent=0]
 ----
-include::../examples/views.js[tag=key-query]
+include::devguide:example$nodejs/views.js[tag=key-query]
 ----
 
 include::{version-common}@sdk:shared:partial$views.adoc[tag=example-geo-travel]
