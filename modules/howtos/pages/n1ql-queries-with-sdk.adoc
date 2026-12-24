@@ -71,14 +71,14 @@ CAS is stored as a 64-bit integer, which cannot be represented safely in javaScr
 
 [source,javascript]
 ----
-  const GET_IDS = `
-    SELECT  META().id AS recordId
-          , TOSTRING(META().cas) AS cas
-          , id
-    FROM cdb
-    WHERE type = 'profile'
-    LIMIT $count
-    `;
+const GET_IDS = `
+  SELECT  META().id AS recordId
+        , TOSTRING(META().cas) AS cas
+        , id
+  FROM cdb
+  WHERE type = 'profile'
+  LIMIT $count
+  `;
 ----
 
 == Timeout
