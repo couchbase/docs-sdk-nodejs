@@ -388,6 +388,24 @@ async function go() {
   })
   // end::lookup-in-all-replicas[]
 
+  console.log('xattr-write')
+  // tag::xattr-write[]
+  await collection.mutateIn('hotel_1368', [
+    couchbase.MutateInSpec.upsert('audit.reviewed_by', 'jsmith', {
+      xattr: true,
+      createPath: true,
+    }),
+  ])
+  // end::xattr-write[]
+
+  console.log('xattr-read')
+  // tag::xattr-read[]
+  var result = await collection.lookupIn('hotel_1368', [
+    couchbase.LookupInSpec.get('audit.reviewed_by', { xattr: true }),
+  ])
+  var reviewer = result.content[0].value // 'jsmith'
+  // end::xattr-read[]
+
 
   cluster.close()
 }
