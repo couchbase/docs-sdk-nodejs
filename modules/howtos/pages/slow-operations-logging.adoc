@@ -29,12 +29,15 @@ const cluster = await couchbase.connect('couchbase://your-ip', {
   username: 'Administrator',
   password: 'password',
   tracingConfig: {  
+    enableTracing: true,
     emitInterval: 5000, // 5 seconds
     sampleSize: 5, // only report the top 5 slow operations per service
     kvThreshold: 2000, // 2 seconds in milliseconds
   }
 })
 ----
+
+When you pass `tracingConfig`, set `enableTracing` to `true` to keep the report on.
 
 The `ThresholdLogger` can be configured via `TracingConfig` as shown above.
 The following table shows the currently available properties:
@@ -43,7 +46,7 @@ The following table shows the currently available properties:
 [options="header"]
 |====
 | Property              | Default          | Description
-| `enableTracing`       | true             | If tracing should be enabled.
+| `enableTracing`       | true             | If tracing should be enabled. Set this to `true` when you pass `tracingConfig`.
 | `kvThreshold`         | 500 milliseconds | The key-value operations threshold.
 | `viewsThreshold`      | 1 second         | The view query operations threshold.
 | `queryThreshold`      | 1 second         | The query operations threshold.
