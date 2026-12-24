@@ -102,10 +102,32 @@ async function queryTimeout() {
 }
 // end::querytimeout[]
 
+// tag::queryprepared[]
+async function queryPrepared() {
+  const query = `
+    SELECT airportname, city
+    FROM \`travel-sample\`.inventory.airport
+    WHERE city=$1;
+  `
+  const options = { adhoc: false, parameters: ['London'] }
+
+  try {
+    let result = await cluster.query(query, options)
+    result.rows.forEach((row) => {
+      console.log('Query row: ', row)
+    })
+    return result
+  } catch (error) {
+    console.error('Query failed: ', error)
+  }
+}
+// end::queryprepared[]
+
 start()
   .then(queryScope)
   .then(queryPlaceholders)
   .then(queryNamed)
   .then(queryResults)
   .then(queryTimeout)
+  .then(queryPrepared)
   .then(process.exit);

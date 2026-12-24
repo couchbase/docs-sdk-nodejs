@@ -25,6 +25,7 @@ const cluster = await couchbase.connect('couchbase://your-ip', {
   username: 'Administrator',
   password: 'password',
   tracingConfig: {  
+    enableTracing: true,
     emitInterval: 5000, // 5 seconds
     sampleSize: 5, // only report the top 5 slow operations per service
     kvThreshold: 500, // 500 milliseconds KV threshold
@@ -33,6 +34,8 @@ const cluster = await couchbase.connect('couchbase://your-ip', {
 ----
 
 In this case the emit interval is 5 seconds and Key/Value requests will only be considered if their latency is greater or equal than 500 milliseconds.
+
+When you pass `tracingConfig`, set `enableTracing` to `true` to keep the report on.
 
 The JSON blob emitted looks similar to the following (prettified here for readability):
 

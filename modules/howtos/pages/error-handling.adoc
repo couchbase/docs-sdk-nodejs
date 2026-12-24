@@ -21,6 +21,73 @@ Depending on the type of the exception you catch, there are a number of properti
 include::devguide:example$nodejs/error-handling.js[tag=catch]
 ----
 
+[#errors-by-operation]
+== Errors by Operation
+
+Any operation can throw a `TimeoutError`.
+The error is an `UnambiguousTimeoutError` if the SDK is certain that the operation changed no data, and otherwise an `AmbiguousTimeoutError`.
+
+The following table lists the other errors to expect from common operations:
+
+[cols="2,3"]
+|===
+| Operation | Errors
+
+| `get`, `touch`, `getAndTouch`
+| `DocumentNotFoundError`
+
+| `exists`
+| None for a missing document: `exists` on the result is `false`
+
+| `insert`
+| `DocumentExistsError`, `ValueTooLargeError`
+
+| `upsert`
+| `ValueTooLargeError`
+
+| `replace`
+| `DocumentNotFoundError`, `CasMismatchError`, `ValueTooLargeError`
+
+| `remove`
+| `DocumentNotFoundError`, `CasMismatchError`
+
+| `getAndLock`
+| `DocumentNotFoundError`
+
+| `unlock`
+| `DocumentNotFoundError`, `CasMismatchError`, `DocumentNotLockedError`
+
+| `lookupIn`
+| `DocumentNotFoundError`.
+For a missing path, the `error` of that entry in `content` is a `PathNotFoundError`
+
+| `mutateIn`
+| `DocumentNotFoundError`, `CasMismatchError`, `PathNotFoundError`, `PathExistsError`, `PathMismatchError`, `ValueInvalidError`
+
+| `binary().append`, `binary().prepend`
+| `DocumentNotFoundError`, `CasMismatchError`
+
+| `binary().increment`, `binary().decrement` without an `initial` value
+| `DocumentNotFoundError`
+
+| Any write with a durability level
+| `DurabilityImpossibleError`, `DurabilityAmbiguousError`
+
+| `query`
+| `ParsingFailureError`, `PlanningFailureError`, `IndexNotFoundError`, `AuthenticationFailureError`, `IndexFailureError`.
+A missing keyspace gives `BucketNotFoundError`.
+Statements that change data: `DmlFailureError`
+
+| `analyticsQuery`
+| `ParsingFailureError`, `CompilationFailureError`, `DatasetNotFoundError`
+
+| `search`
+| `IndexNotFoundError`
+|===
+
+If another client has locked the document, the SDK retries a write or a `getAndLock` until the lock ends or the operation times out.
+The retry reason in the context of the `TimeoutError` is `key_value_locked`.
+
 == Key-Value Errors
 
 The KV Service exposes several common errors that can be encountered -- both during development, and to be handled by the production app. 
@@ -107,3 +174,5 @@ More fundamentally, you also need to weigh up xref:concept-docs:durability-repli
 
 Logging methods are dependent upon the platform and SDK used.
 We offer xref:collecting-information-and-logging.adoc[recommendations and practical examples].
+
+For a list of errors and their causes, see xref:ref:error-codes.adoc[].

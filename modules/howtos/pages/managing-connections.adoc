@@ -36,9 +36,11 @@ The Capella client certificate is included with the SDK.
 [source,javascript]
 ----
 cluster = await couchbase.connect('couchbases://nodeA.example.com', {
-  trustStorePath: '/path/to/ca/certificates.pem',
   username: 'Administrator',
   password: 'password',
+  security: {
+    trustStorePath: '/path/to/ca/certificates.pem',
+  },
 })
 ----
 
@@ -107,7 +109,7 @@ To save a small amount of network traffic when you do not need them, set the `en
 couchbase://127.0.0.1?enable_mutation_tokens=false
 ----
 
-The full list of recognized parameters is documented in the https://docs.couchbase.com/sdk-api/couchbase-node-client/interfaces/ConnectOptions.html[API reference].
+The full list of recognized parameters is documented in the xref:ref:client-settings.adoc[client settings reference].
 
 A connection string may optionally be prefixed by either "couchbase://" or "couchbases://".
 If you wish to use TLS, the connection string must be configured as described in <<ssl>>.

@@ -53,10 +53,12 @@ async function go() {
 
   try {
     // tag::tls-cacert[]
-    cluster = await couchbase.connect('couchbases://localhost', {
-      trustStorePath: '/path/to/ca/certificates.pem',
+    cluster = await couchbase.connect('couchbases://127.0.0.1', {
       username: 'Administrator',
       password: 'password',
+      security: {
+        trustStorePath: '/path/to/ca/certificates.pem',
+      },
     })
     // end::tls-cacert[]
   } catch (e) {
