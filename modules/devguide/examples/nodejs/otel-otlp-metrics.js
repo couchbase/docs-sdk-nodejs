@@ -4,6 +4,7 @@ const {
 } = require('@opentelemetry/resources')
 const { ATTR_SERVICE_NAME } = require('@opentelemetry/semantic-conventions')
 const {
+  AggregationType,
   MeterProvider,
   PeriodicExportingMetricReader,
 } = require('@opentelemetry/sdk-metrics')
@@ -159,6 +160,20 @@ async function main() {
           exporter: metricExporter,
           exportIntervalMillis: 1000, // Export metrics every 1000  milliseconds
         }),
+      ],
+      // Operation durations are in seconds, so set histogram boundaries that suit them
+      views: [
+        {
+          instrumentName: 'db.client.operation.duration',
+          aggregation: {
+            type: AggregationType.EXPLICIT_BUCKET_HISTOGRAM,
+            options: {
+              boundaries: [
+                0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.1, 1, 10,
+              ],
+            },
+          },
+        },
       ],
     })
 
