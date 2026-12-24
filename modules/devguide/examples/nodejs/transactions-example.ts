@@ -449,31 +449,36 @@ async function querySingleConfigured() {
 
       try {
         await cluster.transactions().run(async (ctx) => {
-          let monsterDoc = (await ctx.get(collection, monsterId)).content
-          let playerDoc = (await ctx.get(collection, playerId)).content
+          let monsterDoc = await ctx.get(collection, monsterId)
+          let playerDoc = await ctx.get(collection, playerId)
 
-          let monsterHitpoints = monsterDoc.hitpoints
+          let monsterHitpoints = monsterDoc.content.hitpoints
           let monsterNewHitpoints = monsterHitpoints - damage
 
           if (monsterNewHitpoints <= 0) {
             // Monster is killed. The remove is just for demoing, and a more realistic
             // example would set a "dead" flag or similar.
-            ctx.remove(monsterDoc)
+            await ctx.remove(monsterDoc)
 
             // The player earns experience for killing the monster
-            let experienceForKillingMonster = monsterDoc.experienceWhenKilled
-            let playerExperience = playerDoc.experience
+            let experienceForKillingMonster = monsterDoc.content.experienceWhenKilled
+            let playerExperience = playerDoc.content.experience
             let playerNewExperience =
               playerExperience + experienceForKillingMonster
             let playerNewLevel =
               calculateLevelForExperience(playerNewExperience)
 
-            let playerContent = playerDoc.content
-
-            playerContent.put('experience', playerNewExperience)
-            playerContent.put('level', playerNewLevel)
-
-            ctx.replace(playerDoc, playerContent)
+            await ctx.replace(playerDoc, {
+              ...playerDoc.content,
+              experience: playerNewExperience,
+              level: playerNewLevel,
+            })
+          } else {
+            // Monster is damaged but still alive
+            await ctx.replace(monsterDoc, {
+              ...monsterDoc.content,
+              hitpoints: monsterNewHitpoints,
+            })
           }
         })
       } catch (error) {
@@ -540,9 +545,12 @@ async function rollbackCause() {
   } catch (error) {
     if (error instanceof TransactionCommitAmbiguousError) {
       // This exception can only be thrown at the commit point, after the
-      // BalanceInsufficient logic has been passed, so there is no need to
+      // balance check has been passed, so there is no need to
       // check the cause property here.
-    } else if (error instanceof InsufficientBalanceError) {
+    } else if (
+      error instanceof TransactionFailedError &&
+      error.cause instanceof InsufficientBalanceError
+    ) {
       console.error('user had insufficient balance')
     }
   }
@@ -598,8 +606,8 @@ function priceFromRecentReviews(qr: QueryResult<any>) {
   return 99.98
 }
 
-function calculateLevelForExperience(playerNewExperience: any) {
-  throw new Error('Function not implemented.')
+function calculateLevelForExperience(playerNewExperience: number) {
+  return Math.floor(playerNewExperience / 100)
 }
 
 main()
