@@ -9,14 +9,224 @@ include::project-docs:partial$attributes.adoc[]
 [abstract]
 {description}
 
-TIP: The backend implementation of client settings changed substantially in 4.0.
-Full details can be found in https://docs.couchbase.com/sdk-api/couchbase-node-client/interfaces/ConnectOptions.html[the API Reference].
+[#cluster-options]
+== Setting Options
+
+Set most options in the `ConnectOptions` that you pass to `connect()`, and the others in the connection string:
+
+[source,javascript]
+----
+include::devguide:example$nodejs/client-settings.js[tag=connect-options,indent=0]
+----
+
+For each option, Cluster Option gives its path in `ConnectOptions`, and Connection String Option gives its name in the connection string.
+If you set an option in both, the SDK uses the value in `ConnectOptions`.
+If an option has no connection string name, set it in `ConnectOptions`.
+
+All times are in milliseconds.
+For the type of each option, see https://docs.couchbase.com/sdk-api/couchbase-node-client/interfaces/ConnectOptions.html[`ConnectOptions`] in the API Reference.
+
+[#general-options]
+== General Options
+
+[[authenticator]]
+Name: *Authenticator*::
+Cluster Option: `authenticator`
++
+Default: None
++
+The credentials for the cluster: a `PasswordAuthenticator`, a `CertificateAuthenticator`, or a `JwtAuthenticator`.
+See xref:howtos:sdk-authentication.adoc[].
+
+[[username]]
+Name: *Username and Password*::
+Cluster Option: `username` and `password`
++
+Default: None
++
+A shorter way to use a `PasswordAuthenticator`.
+Set either these or `authenticator`.
+
+[[transcoder]]
+Name: *Transcoder*::
+Cluster Option: `transcoder`
++
+Default: `DefaultTranscoder`
++
+Converts documents between JavaScript values and the format stored on the server.
+You can also set a transcoder for a single operation.
+See xref:howtos:transcoders-nonjson.adoc[].
+
+[[preferredServerGroup]]
+Name: *Preferred Server Group*::
+Cluster Option: `preferredServerGroup`
++
+Connection String Option: `server_group`
++
+Default: None
++
+The server group to read from, for replica reads that ask for the selected server group.
+Use it to keep reads in the same Availability Zone as your application.
+See xref:howtos:kv-operations.adoc[].
+
+[[logger]]
+Name: *Logger*::
+Cluster Option: `logger`
++
+Default: None
++
+Receives the log messages of the SDK.
+Without a logger, the SDK logs to the console at the level in the `CNLOGLEVEL` environment variable, or logs nothing if that is not set.
+The {cpp} core has a log of its own, which you turn on with the `CBPPLOGLEVEL` environment variable.
+See xref:howtos:collecting-information-and-logging.adoc[].
+
+[[logRedaction]]
+Name: *Log Redaction*::
+Cluster Option: `logRedaction`
++
+Connection String Option: `log_redaction`
++
+Default: `false`
++
+Marks sensitive values in the log with redaction tags, so that a log redaction tool can remove them.
++
+Redaction applies to the whole process.
+When one cluster turns it on, it stays on.
+
+[[enable_unordered_execution]]
+Name: *Unordered Execution*::
+Connection String Option: `enable_unordered_execution`
++
+Default: `true`
++
+Lets the server run the requests on a connection at the same time and answer them in any order, which can improve performance for durable writes and transactions.
+
+[#security-options]
+== Security Options
+
+To connect with TLS, use the `couchbases://` scheme in the connection string.
+These options apply to TLS connections.
+
+[[security.trustStorePath]]
+Name: *Trust Store Path*::
+Cluster Option: `security.trustStorePath`
++
+Connection String Option: `trust_certificate`
++
+Default: the certificates of the operating system, the Capella certificate, and the Mozilla certificate bundle
++
+The path to a file with the certificate to trust when the SDK connects to the cluster.
+The SDK then trusts this file instead of the default certificates.
+See xref:howtos:managing-connections.adoc[].
+
+[[tls_verify]]
+Name: *TLS Verify Mode*::
+Connection String Option: `tls_verify`
++
+Default: `peer`
++
+Whether to check the server's certificate on a TLS connection: `peer` checks it, and `none` accepts any certificate.
+Connections to Capella always check it.
++
+WARNING: Use `none` for testing in a trusted network only, because it leaves the connection open to interception.
+
+[#io-options]
+== I/O Options
+
+[[enable_dns_srv]]
+Name: *DNS SRV*::
+Connection String Option: `enable_dns_srv`
++
+Default: `true`
++
+Whether to look up the nodes of the cluster in a DNS SRV record.
+The SDK does this when the connection string has a single hostname.
++
+See xref:howtos:managing-connections.adoc[] for more about DNS SRV records.
+
+[[dnsConfig.nameserver]]
+Name: *DNS Nameserver*::
+Cluster Option: `dnsConfig.nameserver`
++
+Default: the nameserver of the operating system
++
+The DNS server for the DNS SRV lookup.
++
+CAUTION: The `dnsConfig` options are a xref:nodejs-sdk:project-docs:compatibility.adoc#interface-stability[Volatile API] and may be subject to change.
+
+[[dnsConfig.port]]
+Name: *DNS Port*::
+Cluster Option: `dnsConfig.port`
++
+Default: `53`
++
+The port of the DNS server for the DNS SRV lookup.
++
+CAUTION: The `dnsConfig` options are a xref:nodejs-sdk:project-docs:compatibility.adoc#interface-stability[Volatile API] and may be subject to change.
+
+[[ip_protocol]]
+Name: *IP Protocol*::
+Connection String Option: `ip_protocol`
++
+Default: `any`
++
+The IP version to use when the SDK resolves a hostname: `any`, `force_ipv4`, or `force_ipv6`.
+
+[[enable_mutation_tokens]]
+Name: *Mutation Tokens*::
+Connection String Option: `enable_mutation_tokens`
++
+Default: `true`
++
+The SDK asks for a mutation token with each mutation.
+Queries that use `consistentWith`, and the `durabilityPersistTo` and `durabilityReplicateTo` options, need these tokens.
++
+To save a small amount of network traffic when you do not need them, set this to `false`.
+
+[[network]]
+Name: *Network Resolution*::
+Connection String Option: `network`
++
+Default: `auto`
++
+Which addresses of the cluster to use: `auto`, `default`, or `external`.
+A node can have one address for clients inside its own network, and another for clients outside it.
++
+With `auto`, the SDK uses the set of addresses that contains the host in your connection string.
+If neither set does, it uses the external addresses when the cluster advertises them.
+To choose the set yourself, use `default` if the client is in the same network as the cluster, or `external` if it is in a different one.
+
+[[idle_http_connection_timeout]]
+Name: *Idle HTTP Connection Timeout*::
+Connection String Option: `idle_http_connection_timeout`
++
+Default: `1000`
++
+How long an unused HTTP connection stays open before the SDK closes it.
+Use a value of 4500 or less, so that the SDK closes the connection before the server does.
+
+[[config_poll_interval]]
+Name: *Config Poll Interval*::
+Connection String Option: `config_poll_interval`
++
+Default: `2500`
++
+How often the SDK checks for a new cluster configuration.
+
+[[config_poll_floor]]
+Name: *Config Poll Floor*::
+Connection String Option: `config_poll_floor`
++
+Default: `50`
++
+The shortest interval that the SDK uses for the config poll interval.
 
 [#timeout-options]
 == Timeout Options
 
 Set these options, in milliseconds, in the `ConnectOptions` that you pass to `connect()`.
-For the other timeouts, see https://docs.couchbase.com/sdk-api/couchbase-node-client/interfaces/TimeoutConfig.html[`TimeoutConfig`] in the API Reference.
+To change the timeout for a single operation, set `timeout` in the options for that operation.
+To change several timeouts at once, see <<configuration-profiles>>.
 
 Name: *Bootstrap Timeout*::
 Cluster Option: `timeouts.bootstrapTimeout`
@@ -48,6 +258,353 @@ The time for the DNS SRV lookup, which runs before the bootstrap timeout starts.
 If the time runs out, connecting fails with an `UnambiguousTimeoutError`.
 +
 CAUTION: The `dnsConfig` options are a xref:nodejs-sdk:project-docs:compatibility.adoc#interface-stability[Volatile API] and may be subject to change.
+
+[[timeouts.connectTimeout]]
+Name: *Connect Timeout*::
+Cluster Option: `timeouts.connectTimeout`
++
+Connection String Option: `kv_connect_timeout`
++
+Default: `2000`
++
+The time to open a connection to a node.
+If the time runs out while the SDK is connecting to the cluster, it tries the next address, within the bootstrap timeout.
+
+[[timeouts.kvTimeout]]
+Name: *Key-Value Timeout*::
+Cluster Option: `timeouts.kvTimeout`
++
+Default: `2500`
++
+The timeout for key-value operations, such as `get` and `upsert`.
+Operations with a durability requirement use the key-value durable timeout.
+
+[[timeouts.kvDurableTimeout]]
+Name: *Key-Value Durable Timeout*::
+Cluster Option: `timeouts.kvDurableTimeout`
++
+Default: `10000`
++
+The timeout for key-value operations with a durability requirement.
++
+Set this to 65 seconds or less, which is the longest that the server waits for a durable write.
+
+[[timeouts.viewTimeout]]
+Name: *View Timeout*::
+Cluster Option: `timeouts.viewTimeout`
++
+Default: `75000`
++
+The timeout for view queries.
+
+[[timeouts.queryTimeout]]
+Name: *Query Timeout*::
+Cluster Option: `timeouts.queryTimeout`
++
+Default: `75000`
++
+The timeout for {sqlpp} queries.
+
+[[timeouts.analyticsTimeout]]
+Name: *Analytics Timeout*::
+Cluster Option: `timeouts.analyticsTimeout`
++
+Default: `75000`
++
+The timeout for Analytics queries.
+
+[[timeouts.searchTimeout]]
+Name: *Search Timeout*::
+Cluster Option: `timeouts.searchTimeout`
++
+Default: `75000`
++
+The timeout for Search queries.
+
+[[timeouts.managementTimeout]]
+Name: *Management Timeout*::
+Cluster Option: `timeouts.managementTimeout`
++
+Default: `75000`
++
+The timeout for management operations, such as creating a bucket, a collection or an index.
+
+[#compression-options]
+== Compression Options
+
+[[enable_compression]]
+Name: *Compression*::
+Connection String Option: `enable_compression`
++
+Default: `true`
++
+Whether to compress documents before the SDK sends them to the server.
+See xref:concept-docs:compression.adoc[].
+
+[#tracing-options]
+== Tracing Options
+
+[[tracer]]
+Name: *Tracer*::
+Cluster Option: `tracer`
++
+Default: `ThresholdLoggingTracer`
++
+Receives a span for each operation.
+The default tracer logs a report of slow operations, and the `tracingConfig` options configure it.
+To send traces to OpenTelemetry instead, see xref:howtos:observability-tracing.adoc[].
+
+[[tracingConfig.enableTracing]]
+Name: *Threshold Logging*::
+Cluster Option: `tracingConfig.enableTracing`
++
+Default: `true`
++
+Whether to log a report of the operations that take longer than the threshold for their service.
+To see the report, set `logger`, or set the `CNLOGLEVEL` environment variable to `info`.
++
+When you pass `tracingConfig`, set `enableTracing` to `true` to keep the report on.
+
+[[tracingConfig.emitInterval]]
+Name: *Threshold Emit Interval*::
+Cluster Option: `tracingConfig.emitInterval`
++
+Default: `10000`
++
+How often the SDK logs the report.
+
+[[tracingConfig.sampleSize]]
+Name: *Threshold Sample Size*::
+Cluster Option: `tracingConfig.sampleSize`
++
+Default: `10`
++
+The maximum number of operations to report for each service in an interval.
+
+[[tracingConfig.kvThreshold]]
+Name: *Key-Value Threshold*::
+Cluster Option: `tracingConfig.kvThreshold`
++
+Default: `500`
++
+Report a key-value operation that takes longer than this.
+
+[[tracingConfig.queryThreshold]]
+Name: *Query Threshold*::
+Cluster Option: `tracingConfig.queryThreshold`
++
+Default: `1000`
++
+Report a Query operation that takes longer than this.
+
+[[tracingConfig.searchThreshold]]
+Name: *Search Threshold*::
+Cluster Option: `tracingConfig.searchThreshold`
++
+Default: `1000`
++
+Report a Search operation that takes longer than this.
+
+[[tracingConfig.analyticsThreshold]]
+Name: *Analytics Threshold*::
+Cluster Option: `tracingConfig.analyticsThreshold`
++
+Default: `1000`
++
+Report an Analytics operation that takes longer than this.
+
+[[tracingConfig.managementThreshold]]
+Name: *Management Threshold*::
+Cluster Option: `tracingConfig.managementThreshold`
++
+Default: `1000`
++
+Report a management operation that takes longer than this.
+
+[[tracingConfig.eventingThreshold]]
+Name: *Eventing Threshold*::
+Cluster Option: `tracingConfig.eventingThreshold`
++
+Default: `1000`
++
+Report an Eventing operation that takes longer than this.
+
+[[tracingConfig.viewsThreshold]]
+Name: *Views Threshold*::
+Cluster Option: `tracingConfig.viewsThreshold`
++
+Default: `1000`
++
+Report a view operation that takes longer than this.
+
+[[orphanReporterConfig.enableOrphanReporting]]
+Name: *Orphan Reporting*::
+Cluster Option: `orphanReporterConfig.enableOrphanReporting`
++
+Default: `true`
++
+Whether to log a report of the key-value responses that arrive after their operation has timed out.
+The {cpp} core writes this report to its own log, which you turn on with the `CBPPLOGLEVEL` environment variable.
+See xref:howtos:observability-orphan-logger.adoc[].
+
+[[orphanReporterConfig.emitInterval]]
+Name: *Orphan Emit Interval*::
+Cluster Option: `orphanReporterConfig.emitInterval`
++
+Default: `10000`
++
+How often the SDK logs the orphan report.
+
+[[orphanReporterConfig.sampleSize]]
+Name: *Orphan Sample Size*::
+Cluster Option: `orphanReporterConfig.sampleSize`
++
+Default: `64`
++
+The maximum number of responses to include in the orphan report.
+
+[#metrics-options]
+== Metrics Options
+
+[[meter]]
+Name: *Meter*::
+Cluster Option: `meter`
++
+Default: `LoggingMeter`
++
+Receives the duration of each operation.
+The default meter logs a report, and the `metricsConfig` options configure it.
+To send metrics to OpenTelemetry instead, see xref:howtos:observability-metrics.adoc[].
+
+[[metricsConfig.enableMetrics]]
+Name: *Metrics Logging*::
+Cluster Option: `metricsConfig.enableMetrics`
++
+Default: `true`
++
+Whether to log a report of operation counts and durations.
+To see the report, set `logger`, or set the `CNLOGLEVEL` environment variable to `info`.
++
+When you pass `metricsConfig`, set `enableMetrics` to `true` to keep the report on.
+
+[[metricsConfig.emitInterval]]
+Name: *Metrics Emit Interval*::
+Cluster Option: `metricsConfig.emitInterval`
++
+Default: `600000`
++
+How often the SDK logs the report.
+
+[#application-telemetry-options]
+== Application Telemetry Options
+
+Application telemetry sends metrics from the SDK to Couchbase Server 8.0 and later, and to Capella Operational.
+See xref:howtos:collecting-information-and-logging.adoc[].
+
+[[appTelemetryConfig.enabled]]
+Name: *Application Telemetry*::
+Cluster Option: `appTelemetryConfig.enabled`
++
+Connection String Option: `enable_app_telemetry`
++
+Default: `true`
++
+Whether to send application telemetry.
+
+[[appTelemetryConfig.endpoint]]
+Name: *Telemetry Endpoint*::
+Cluster Option: `appTelemetryConfig.endpoint`
++
+Connection String Option: `app_telemetry_endpoint`
++
+Default: None
++
+The WebSocket address to send telemetry to, starting with `ws://`.
+By default, the SDK gets the address from the cluster.
+
+[[appTelemetryConfig.backoff]]
+Name: *Telemetry Backoff*::
+Cluster Option: `appTelemetryConfig.backoff`
++
+Default: `3600000`
++
+The longest time that the SDK waits between attempts to reconnect to the endpoint.
+The wait starts short, and grows with each attempt.
+
+[[appTelemetryConfig.pingInterval]]
+Name: *Telemetry Ping Interval*::
+Cluster Option: `appTelemetryConfig.pingInterval`
++
+Default: `30000`
++
+How often the SDK pings the endpoint.
+
+[[appTelemetryConfig.pingTimeout]]
+Name: *Telemetry Ping Timeout*::
+Cluster Option: `appTelemetryConfig.pingTimeout`
++
+Default: `2000`
++
+How long the SDK waits for the endpoint to answer a ping.
+
+[#transactions-options]
+== Transactions Options
+
+For how transactions use these options, see xref:concept-docs:transactions.adoc[] and xref:concept-docs:transactions-cleanup.adoc#tuning-cleanup[Configuring Cleanup].
+
+To set the durability level, pass `durabilityLevel` to `run()` for each transaction.
+
+[[transactions.timeout]]
+Name: *Transactions Timeout*::
+Cluster Option: `transactions.timeout`
++
+Default: `15000`
++
+The maximum time for a transaction, including its retries.
+
+[[transactions.queryConfig.scanConsistency]]
+Name: *Transactions Scan Consistency*::
+Cluster Option: `transactions.queryConfig.scanConsistency`
++
+Default: `QueryScanConsistency.RequestPlus`
++
+The scan consistency for the queries in a transaction.
+
+[[transactions.cleanupConfig.cleanupWindow]]
+Name: *Cleanup Window*::
+Cluster Option: `transactions.cleanupConfig.cleanupWindow`
++
+Default: `60000`
++
+How often the SDK checks for expired transactions to clean up.
+
+[[transactions.cleanupConfig.disableLostAttemptCleanup]]
+Name: *Disable Lost Attempt Cleanup*::
+Cluster Option: `transactions.cleanupConfig.disableLostAttemptCleanup`
++
+Default: `false`
++
+Whether to turn off the cleanup of expired transactions from any client.
+Leave this cleanup on in production.
+
+[[transactions.cleanupConfig.disableClientAttemptCleanup]]
+Name: *Disable Client Attempt Cleanup*::
+Cluster Option: `transactions.cleanupConfig.disableClientAttemptCleanup`
++
+Default: `false`
++
+Whether to turn off the cleanup of transactions from this client.
+Leave this cleanup on in production.
+
+[[transactions.metadataCollection]]
+Name: *Metadata Collection*::
+Cluster Option: `transactions.metadataCollection`
++
+Default: None
++
+The collection to store transaction metadata in.
+Pass an object with `bucket`, `scope`, and `collection`.
+By default, the SDK uses the default collection of the bucket that holds the first document that the transaction changes.
 
 // section on wide area network support
 
@@ -81,11 +638,60 @@ CAUTION: The Configuration Profiles feature is currently a xref:nodejs-sdk:proje
 
 === WAN Development
 
-*Cluster Method:* `applyProfile("wanDevelopment")`
+*Cluster Option:* `configProfile: 'wanDevelopment'`
 
 A `wanDevelopment` configuration profile can be used to modify client settings for development or high-latency environments.
 This profile changes the default timeouts.
 
 
-// table - WAN profile timeouts
-include::{version-common}@sdk:shared:partial$client-settings-wan-profile.adoc[tag=profile-values]
+.Profile Settings
+[cols="4,3,3"]
+|===
+| Setting | Default Value | WAN Profile Value
+
+| `timeouts.bootstrapTimeout`
+| 10s
+| 120s
+
+| `timeouts.resolveTimeout`
+| 2s
+| 20s
+
+| `dnsConfig.dnsSrvTimeout`
+| 500ms
+| 20s
+
+| `timeouts.connectTimeout`
+| 2s
+| 20s
+
+| `timeouts.kvTimeout`
+| 2.5s
+| 20s
+
+| `timeouts.kvDurableTimeout`
+| 10s
+| 20s
+
+| `timeouts.viewTimeout`
+| 75s
+| 120s
+
+| `timeouts.queryTimeout`
+| 75s
+| 120s
+
+| `timeouts.analyticsTimeout`
+| 75s
+| 120s
+
+| `timeouts.searchTimeout`
+| 75s
+| 120s
+
+| `timeouts.managementTimeout`
+| 75s
+| 120s
+|===
+
+*Do not* set `timeouts.kvDurableTimeout` above 65s, which is the maximum possible `SyncWrite` timeout on the Server side.
