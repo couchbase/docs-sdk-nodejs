@@ -23,7 +23,7 @@ bucket.collection("flights")
 And for  a non-default scope:
 [source,javascript]
 ----
-bucket.scope("marlowe_agency").collection("flights") too
+bucket.scope("marlowe_agency").collection("flights")
 ----
 
 * Please see the xref:{version-server}@server:collections/collections-overview.adoc[Collections Overview documents] in the Server docs.
