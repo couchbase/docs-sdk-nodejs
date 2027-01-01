@@ -137,7 +137,7 @@ Consider the following snippet:
 
 [source,javascript]
 ----
-var randomNumber = Math.floor(Math.rand() * 10000000)
+var randomNumber = Math.floor(Math.random() * 10000000)
 
 await collection.upsert(`user:${randomNumber}`, {
   name: 'Brass Doorknob',
