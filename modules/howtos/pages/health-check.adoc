@@ -21,7 +21,7 @@ This call _does not_ actively poll the nodes, reporting instead the state the la
 
 [source,javascript]
 ----
-var report = await bucket.diagnostics()
+var report = await cluster.diagnostics()
 /*
 {
     "id":"0x10290d100","kv":[
