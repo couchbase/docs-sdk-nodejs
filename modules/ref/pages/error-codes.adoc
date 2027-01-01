@@ -7,7 +7,7 @@ include::project-docs:partial$attributes.adoc[]
 [abstract]
 {description}
 
-include::{version-common}@sdk:shared:partial$error-ref.adoc[tag=intro-error]
+include::{version-common}@sdk:shared:partial$error-ref.adoc[tag=intro]
 
 == Shared Error Definitions
 include::{version-common}@sdk:shared:partial$error-ref.adoc[tag=shared]
