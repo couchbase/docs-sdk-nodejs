@@ -18,8 +18,7 @@
 
 
 
-// From async and reactive APIs, to unit tests and handling errors.
-There's plenty that can be done to remove bottlenecks in development and in performance, and this page can be your checklist of areas not to neglect as you develop your app.
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=intro]
 
 
 
@@ -68,11 +67,7 @@ This happens internally and is highly efficient.
 
 == Error Handling
 
-Best practices for error handling in Scala depend somewhat upon your choice of API: 
-blocking, asynchronous, or reactive, as covered in the xref:concurrent-async-apis.adoc[async and reactive API guide].
-That guide also covers how errors are actually returned (e.g. via `Try`, `Future`, or `Mono`) and handled.
-See also the xref:howtos:error-handling.adoc[error handling guide],
-which covers specific errors, along with a broader look at error handling strategies.
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=error-handling]
 
 
 
@@ -149,7 +144,7 @@ Example usage:
 
 == Testing
 
-Integrate developing with the {name-sdk} into your accustomed test framework.
+include::{version-common}@sdk:shared:partial$best-practices.adoc[tag=testing]
 
 
 
