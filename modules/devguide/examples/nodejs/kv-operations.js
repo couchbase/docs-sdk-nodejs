@@ -643,7 +643,9 @@ async function customtranscoder_stringHandler(request, h) {
     } catch (e) {
         console.log("try/catch: ");
         console.log(e);
+        // #tag::handler[]
         return h.response(e.toString());
+        // #end::handler[]
     }
 
     try {
@@ -652,11 +654,15 @@ async function customtranscoder_stringHandler(request, h) {
         ).catch((e) => { console.log("caught exception from get: "); console.log(e); console.log(e.cause) });
         var output = result.value;
         console.log('output : type=' + (typeof output) + ' value=' + output);
+        // #tag::handler[]
         return h.response(output);
+        // #end::handler[]
     } catch (e) {
         console.log("get try/catch: ");
         console.log(e);
+        // #tag::handler[]
         return h.response(e.toString());
+        // #end::handler[]
     }
     // #end::customtranscoder_string[]
 }
@@ -678,7 +684,9 @@ async function customtranscoder_binaryHandler(request, h) {
         ).catch((e) => console.log(e));
     } catch (e) {
         console.log(e);
+        // #tag::handler[]
         return h.response(e.toString());
+        // #end::handler[]
     }
 
     try {
@@ -686,10 +694,14 @@ async function customtranscoder_binaryHandler(request, h) {
             { transcoder: new RawBinaryTranscoder() },
         )
         var output = result.value;
+        // #tag::handler[]
         return h.response(output);
+        // #end::handler[]
     } catch (e) {
         console.log(e);
+        // #tag::handler[]
         return h.response(e.toString());
+        // #end::handler[]
     }
     // #end::customtranscoder_binary[]
 }
