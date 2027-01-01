@@ -102,6 +102,24 @@ async function queryTimeout() {
 }
 // end::querytimeout[]
 
+// tag::queryusereplica[]
+async function queryUseReplica() {
+  const query = `
+    SELECT airportname, city FROM airport
+    WHERE city='San Jose'
+  `
+  const options = { useReplica: true }
+
+  try {
+    let result = await scope.query(query, options)
+    console.log("Result:", result)
+    return result
+  } catch (error) {
+    console.error('Query failed: ', error)
+  }
+}
+// end::queryusereplica[]
+
 // tag::queryprepared[]
 async function queryPrepared() {
   const query = `
@@ -129,5 +147,6 @@ start()
   .then(queryNamed)
   .then(queryResults)
   .then(queryTimeout)
+  .then(queryUseReplica)
   .then(queryPrepared)
   .then(process.exit);
