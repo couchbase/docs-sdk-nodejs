@@ -17,7 +17,7 @@ include::{version-common}@sdk:shared:partial$sdk-xattr-overview.adoc[tag=virtual
 [source,javascript]
 ----
 await collection.lookupIn(key, [
-    couchbase.LookupInSpec.get("$document.exptime", {xattr: true})],
+    couchbase.LookupInSpec.get("$document.exptime", {xattr: true}),
 ])
 ----
 
