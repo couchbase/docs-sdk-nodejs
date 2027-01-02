@@ -57,7 +57,7 @@ If you wish to only modify certain parts of a document, you can use xref:subdocu
 [source,javascript]
 ----
 await collection.mutateIn('customer123', [
-    couchbase.MutateInSpec.upsert("fax", '311-555-0151')],
+    couchbase.MutateInSpec.upsert("fax", '311-555-0151'),
 ])
 ----
 
@@ -108,11 +108,11 @@ include::{version-common}@sdk:shared:partial$documents.adoc[tag=counters1]
 ----
 var counterDocId = "counter-doc";
 // Increment by 1, creating doc if needed
-const result = await collection.binary().increment(counterDocId, 1, {
+const incrementResult = await collection.binary().increment(counterDocId, 1, {
     initial: 1000
 });
 // Decrement by 1
-const result = await collection.binary().decrement(counterDocId, 1);
+const decrementResult = await collection.binary().decrement(counterDocId, 1);
 ----
 
 In the preceding example, a counter is created by using the `counter` method with an `initial` value.
