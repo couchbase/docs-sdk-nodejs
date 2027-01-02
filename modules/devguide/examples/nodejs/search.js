@@ -136,7 +136,7 @@ async function go() {
 
   // tag::vector-search-multi[]
   request = couchbase.SearchRequest.create(
-    couchbase.VectorSearch([
+    new couchbase.VectorSearch([
       couchbase.VectorQuery.create('vector-field', queryVector)
         .numCandidates(2)
         .boost(0.3),
