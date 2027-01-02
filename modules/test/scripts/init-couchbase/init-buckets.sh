@@ -18,6 +18,7 @@ echo "couchbase-cli bucket-create travel-sample..."
     --bucket-replica 0 \
     --bucket-priority low \
     --bucket-eviction-policy fullEviction \
+    --storage-backend couchstore \
     --enable-flush 1 \
     --enable-index-replica 0 \
     --wait
@@ -29,6 +30,14 @@ echo "cbimport travel-sample..."
     -c ${CB_HOST} -u ${CB_USER} -p ${CB_PSWD} \
     -b travel-sample \
     -d file:///opt/couchbase/samples/travel-sample.zip
+
+echo "Waiting for the travel-sample indexes to be online..."
+until curl --fail -s -u ${CB_USER}:${CB_PSWD} http://${CB_HOST}:8093/query/service \
+    --data-urlencode "statement=SELECT RAW COUNT(*) FROM system:indexes WHERE state != 'online'" |
+    jq -e '.results[0] == 0' >/dev/null; do
+    echo "Waiting for the travel-sample indexes to be online. Trying again in 5 seconds."
+    sleep 5
+done
 
 echo "create airports dataset"
 curl --fail -s -u ${CB_USER}:${CB_PSWD} -H "Content-Type: application/json" -d '{
@@ -67,6 +76,17 @@ until curl --fail -s -u ${CB_USER}:${CB_PSWD} http://${CB_HOST}:8094/api/index/i
     jq -e '.count' | grep 917 >/dev/null; do # there are 917 docs to be processed in this index...
     echo "Waiting for index-hotel-description to be ready. Trying again in 10 seconds."
     sleep 10
+done
+
+echo
+echo "create the scoped search indexes"
+for index in vector-index vector-and-fts-index index-hotel-description; do
+    file=/init-couchbase/vector-index.json
+    if [ "${index}" = index-hotel-description ]; then file=/init-couchbase/index-hotel-description.json; fi
+    jq --arg name "${index}" '.name = $name | del(.uuid, .sourceUUID)' "${file}" |
+        curl --fail -s -u ${CB_USER}:${CB_PSWD} -X PUT \
+            http://${CB_HOST}:8094/api/bucket/travel-sample/scope/inventory/index/${index} \
+            -H 'content-type: application/json' -d @-
 done
 
 echo "Done."

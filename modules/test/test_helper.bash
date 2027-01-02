@@ -12,12 +12,12 @@ setup() {
 
 function runExample() {
 	cd $1
-	run node $2
+	run timeout 120 node $2
 }
 
 function runTSExample() {
 	cd $1
-	run ts-node $2
+	run timeout 120 ts-node $2
 }
 
 diag() {

@@ -1,0 +1,49 @@
+{
+ "name": "vector-index",
+ "type": "fulltext-index",
+ "sourceType": "gocbcore",
+ "sourceName": "travel-sample",
+ "planParams": {
+  "indexPartitions": 1
+ },
+ "params": {
+  "doc_config": {
+   "mode": "scope.collection.type_field",
+   "type_field": "type"
+  },
+  "mapping": {
+   "default_analyzer": "standard",
+   "default_datetime_parser": "dateTimeOptional",
+   "default_field": "_all",
+   "default_mapping": {
+    "dynamic": false,
+    "enabled": false
+   },
+   "types": {
+    "inventory.airport": {
+     "enabled": true,
+     "dynamic": true,
+     "properties": {
+      "vector-field": {
+       "enabled": true,
+       "dynamic": false,
+       "fields": [
+        {
+         "name": "vector-field",
+         "type": "vector",
+         "dims": 4,
+         "similarity": "l2_norm",
+         "index": true
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "store": {
+   "indexType": "scorch",
+   "segmentVersion": 16
+  }
+ }
+}

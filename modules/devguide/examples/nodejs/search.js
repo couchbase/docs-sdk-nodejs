@@ -132,8 +132,8 @@ async function go() {
   }
 
   // this should come from an external source, such as an embeddings API
-  const queryVector = []
-  const anotherQueryVector = []
+  const queryVector = [0.1, 0.2, 0.3, 0.4]
+  const anotherQueryVector = [0.4, 0.3, 0.2, 0.1]
 
   // tag::vector-search-single[]
   let request = couchbase.SearchRequest.create(
