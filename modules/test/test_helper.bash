@@ -1,8 +1,8 @@
 setup() {
 	DEVGUIDE_DIR=../modules/devguide/examples/nodejs
-	HOWTOS_DIR=../modules/howtos/examples
+	HOWTOS_DIR=$DEVGUIDE_DIR
 	PROJECT_DOCS_DIR=../modules/project-docs/examples
-	HELLO_WORLD_DIR=../modules/hello-world/examples
+	HELLO_WORLD_DIR=$DEVGUIDE_DIR
 	CONCEPT_DOCS_DIR=../modules/concept-docs/examples
 
 	# Loads bats libraries from the Docker container `/` directory.
@@ -12,12 +12,12 @@ setup() {
 
 function runExample() {
 	cd $1
-	run node $2
+	run timeout 120 node $2
 }
 
 function runTSExample() {
 	cd $1
-	run ts-node $2
+	run timeout 120 ts-node $2
 }
 
 diag() {

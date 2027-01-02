@@ -110,8 +110,8 @@ Descriptions facet: {
 EOF
 }
 
-@test "[howtos] - subdoc.js" {
-    runExample $HOWTOS_DIR subdoc.js
+@test "[howtos] - subdoc2.js" {
+    runExample $HOWTOS_DIR subdoc2.js
     assert_success
 
     # Check output for lookup-exists[] snippet

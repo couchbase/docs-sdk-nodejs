@@ -18,4 +18,4 @@ done
 echo "-- Building .ts files in directory ==> ${EXAMPLES_DIR}"
 # Do not emit compiler output files (i.e transpiled JS),
 # we just want to check the Typescript files can compile.
-tsc --noEmit
+npx --yes -p typescript@5 tsc --noEmit --target es2020 --module commonjs --esModuleInterop --skipLibCheck *.ts

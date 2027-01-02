@@ -1,7 +1,7 @@
 .PHONY: build
 
 CB_EDITION ?=couchbase/server:enterprise
-CB_BUILD ?=7.1.2
+CB_BUILD ?=8.0.0
 LOCAL_IMAGE_NAME=cb7-sdk3-nodejs-ub20
 
 TEST_NAME=""
@@ -11,8 +11,6 @@ TEST_NAME=""
 # --------------------------
 build:
 	$(info ************ BUILDING DOC EXAMPLES ************)
-	@./test/scripts/build-examples.sh hello-world/examples
-	@./test/scripts/build-examples.sh howtos/examples
 	# no examples in project-docs yet (could change in future)
 	# @./test/scripts/build-examples.sh project-docs/examples
 	@./test/scripts/build-examples.sh devguide/examples/nodejs

@@ -16,18 +16,8 @@ Get Result:  GetResult {
   },
 EOF
 
-  assert_output --partial <<-EOF
-{ name: '40-Mile Air' }
-{ name: 'Texas Wings' }
-{ name: 'Atifly' }
-{ name: 'Locair' }
-{ name: 'SeaPort Airlines' }
-{ name: 'Alaska Central Express' }
-{ name: 'AirTran Airways' }
-{ name: 'U.S. Air' }
-{ name: 'PanAm World Airways' }
-{ name: 'Bemidji Airlines' }
-EOF
+  # The query has no ORDER BY clause, so the airlines vary between runs.
+  assert_output --regexp "\{ name: '[^']+' \}"
 }
 
 @test "[hello-world] - cloud.ts" {

@@ -1,10 +1,10 @@
 ARG CB_EDITION=couchbase/server:enterprise
-ARG CB_BUILD=7.1.2
+ARG CB_BUILD=8.0.0
 ARG CB_IMAGE=$CB_EDITION-$CB_BUILD
 
 # SDK related images...
 
-FROM node:16 AS node
+FROM node:22 AS node
 
 FROM $CB_IMAGE
 
@@ -12,9 +12,9 @@ RUN apt-get update && \
 	apt-get install -y \
 	curl wget jq psmisc git \
 	build-essential cmake libssl-dev \
-	vim python3.9
+	vim python3
 
-RUN ln -s /usr/bin/python3.9 /usr/bin/python 
+RUN ln -sf /usr/bin/python3 /usr/bin/python
 
 # ------------------------------------------------------
 

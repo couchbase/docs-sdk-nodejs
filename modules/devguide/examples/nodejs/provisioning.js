@@ -43,6 +43,9 @@ async function go() {
   await bucketMgr.updateBucket(settings)
   // end::update-bucket[]
 
+  // Give the server time to apply the new settings before the flush.
+  await new Promise((resolve) => setTimeout(resolve, 5000))
+
   // tag::flush-bucket[]
   await bucketMgr.flushBucket('hello')
   // end::flush-bucket[]
