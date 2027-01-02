@@ -337,9 +337,7 @@ Here is an example showing an upsert in the `users` collection, which lives in t
 
 [source,javascript]
 ----
-include::devguide:example$nodejs/kv-operations.js[tag=userscollection, indent=0]
-
-include::devguide:example$nodejs/kv-operations.js[tag=namedcollectionupsert, indent=0]
+include::devguide:example$nodejs/kv-operations.js[tags=userscollection;namedcollectionupsert,indent=0]
 ----
 
 == Additional Resources

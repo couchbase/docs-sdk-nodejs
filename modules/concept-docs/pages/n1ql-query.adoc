@@ -29,8 +29,9 @@ async function queryNamed() {
 
   try {
     let result = await cluster.query(query, { adhoc: false })
-    results.rows.forEach((row) => {
+    result.rows.forEach((row) => {
       console.log('Query row: ', row)
+    })
     return result
   } catch (error) {
     console.error('Query failed: ', error)
@@ -146,7 +147,7 @@ Consider the following snippet:
 
 [source,javascript]
 ----
-var randomNumber = Math.floor(Math.rand() * 10000000)
+var randomNumber = Math.floor(Math.random() * 10000000)
 
 await collection.upsert(`user:${randomNumber}`, {
   name: 'Brass Doorknob',
