@@ -45,7 +45,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Run npm install
-        run: npm install
+        # The checks only read the type definitions, so the native modules are not built.
+        run: npm install --ignore-scripts
 
       - name: Build code samples
         run: make build
