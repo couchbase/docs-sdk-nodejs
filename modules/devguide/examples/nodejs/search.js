@@ -131,7 +131,6 @@ async function go() {
     console.log(e)
   }
 
-  let result
   // this should come from an external source, such as an embeddings API
   const queryVector = []
   const anotherQueryVector = []

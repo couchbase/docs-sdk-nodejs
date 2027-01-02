@@ -7,7 +7,7 @@ on:
     branches: ["release/4.*"]
 
 env:
-  NODE_VERSION: 16
+  NODE_VERSION: 22
 
 jobs:
   # The pre_job uses a smart Github action that will check the provided path filters
